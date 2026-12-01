@@ -1,0 +1,10 @@
+{
+  "description": "A Georgia Tech course registration prototype where students review course options and manage registration in a familiar, streamlined interface.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
