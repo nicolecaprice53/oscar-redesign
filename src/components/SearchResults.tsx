@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { instructorNames, nextWaitlistPosition, type CourseResult, type ResultAction } from '../data/courses'
+import { capacityLong, instructorNames, nextWaitlistPosition, type CourseResult, type ResultAction } from '../data/courses'
 import { CourseDetails } from './CourseDetails'
 import { DayBar } from './DayBar'
 import { Icon } from './Icon'
@@ -25,13 +25,13 @@ export function SearchResults({
   const bodyRef = useRef<HTMLDivElement>(null)
   const [maxHeight, setMaxHeight] = useState<number>()
 
-  // Cap the rows area so six rows are visible; the rest scroll below the header.
+  // Cap the rows area at five rows plus half of the sixth, so it's obvious the list scrolls.
   useLayoutEffect(() => {
     const body = bodyRef.current
     if (!body) return
     const measure = () => {
       const rows = body.querySelectorAll<HTMLElement>('.result-row')
-      setMaxHeight(rows.length > 6 ? rows[6].offsetTop : undefined)
+      setMaxHeight(rows.length > 6 ? rows[5].offsetTop + rows[5].offsetHeight / 2 : undefined)
     }
     measure()
     const observer = new ResizeObserver(measure)
@@ -112,9 +112,9 @@ export function SearchResults({
             </div>
             <div data-label="Campus">{course.campus}</div>
             <div data-label="Capacity">
-              <div className="capacity-box">
-                <strong>{course.seats}</strong>
-                <span>{course.enrollment}</span>
+              <div className={`capacity-box ${capacityLong(course).open ? 'capacity-open' : 'capacity-full'}`}>
+                <strong>{capacityLong(course).headline}</strong>
+                <span>{capacityLong(course).detail}</span>
               </div>
             </div>
             <div data-label="Action">

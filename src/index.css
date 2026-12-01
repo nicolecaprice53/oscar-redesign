@@ -413,6 +413,15 @@ h1 {
   opacity: 1;
 }
 
+/* Unselected dropdowns use the same grey as text field placeholders */
+.select-field.placeholder-select {
+  color: #666;
+}
+
+.select-field.placeholder-select option {
+  color: #202938;
+}
+
 .search-field input::-webkit-search-cancel-button {
   cursor: pointer;
 }
@@ -792,11 +801,6 @@ h1 {
   display: flex;
   flex-direction: column;
   gap: 3px;
-  margin: 0 auto;
-}
-
-.result-row [data-label='Meeting Times'] > .meeting-line {
-  text-align: center;
 }
 
 .meeting-time {
@@ -909,8 +913,8 @@ h1 {
 .result-row {
   display: grid;
   grid-template-columns:
-    minmax(0, 2.25fr) minmax(0, 0.6fr) minmax(0, 1.45fr) minmax(0, 1.7fr)
-    minmax(0, 1.72fr) minmax(0, 1.55fr) minmax(0, 1.75fr);
+    minmax(0, 2.25fr) minmax(0, 0.6fr) minmax(0, 1.45fr) minmax(0, 1.6fr)
+    minmax(0, 1.47fr) minmax(0, 1.9fr) minmax(0, 1.75fr);
   align-items: center;
   column-gap: 18px;
 }
@@ -1054,6 +1058,15 @@ h1 {
 
 .capacity-box strong {
   font-weight: 700;
+  white-space: nowrap;
+}
+
+.capacity-open {
+  color: #21633f;
+}
+
+.capacity-full {
+  color: #b42318;
 }
 
 .result-action {
@@ -1361,13 +1374,19 @@ h1 {
 }
 
 .waitlisted {
-  color: #b44b02;
+  color: #b42318;
   font-weight: 700;
 }
 
 .note-row {
-  height: 34px;
+  width: 100%;
+  min-height: 34px;
   display: flex;
+  gap: 10px;
+  border: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
   align-items: center;
   justify-content: space-between;
   margin-top: 9px;
@@ -1383,6 +1402,54 @@ h1 {
 
 .note-row.has-note {
   color: #202938;
+}
+
+.note-row:hover {
+  background: #e9edf2;
+}
+
+.note-row svg {
+  flex: 0 0 auto;
+}
+
+.note-editor {
+  margin-top: 9px;
+}
+
+.note-editor textarea {
+  width: 100%;
+  display: block;
+  padding: 8px 10px;
+  border: 1px solid #5279a4;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px #5279a4;
+  color: #202938;
+  font: inherit;
+  resize: vertical;
+  outline: 0;
+}
+
+.note-editor-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.note-cancel,
+.note-save {
+  height: 30px;
+  padding: 0 14px;
+  border-radius: 3px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.note-save {
+  border: 1px solid #355d8b;
+  background: #355d8b;
+  color: #fff;
 }
 
 .registration-card {
@@ -1852,13 +1919,6 @@ input:focus-visible {
     justify-content: flex-start;
   }
 
-  .meeting-days-time {
-    margin: 0;
-  }
-
-  .result-row [data-label='Meeting Times'] > .meeting-line {
-    text-align: left;
-  }
 
   .expanded-course-info {
     grid-column: 1 / -1;

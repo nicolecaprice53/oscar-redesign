@@ -9,6 +9,10 @@ export type CourseResult = {
   campus: string
   seats: string
   enrollment: string
+  capacity: number
+  enrolled: number
+  waitlisted: number
+  waitlistCapacity: number
   online: boolean
   open: boolean
   initialAction: ResultAction
@@ -263,21 +267,72 @@ const meetingPatterns = [
   { days: ['Fri'], start: '09:00', end: '11:45' },
 ]
 
-// Made-up capacity. Sections not listed here get open seats derived from the CRN.
-const capacityOverrides: Record<string, { seats: string; enrollment: string; open: boolean }> = {
-  '24849': { seats: '13 seats available', enrollment: '87/100 filled', open: true },
-  '24097': { seats: '22 seats available', enrollment: '78/100 filled', open: true },
-  '24101': { seats: '8 seats available', enrollment: '92/100 filled', open: true },
-  '23558': { seats: '5 seats available', enrollment: '95/100 filled', open: true },
-  '24830': { seats: '100/100 filled', enrollment: '12/100 waitlisted', open: false },
-  '28965': { seats: '100/100 filled', enrollment: '20/100 waitlisted', open: false },
-  '29782': { seats: '100/100 filled', enrollment: '5/200 waitlisted', open: false },
+type Capacity = { capacity: number; enrolled: number; waitlisted: number; waitlistCapacity: number }
+
+// Real availability for the O01 sections. A number of waitlisted students means the section is full.
+const onlineAvailability: Record<string, { capacity: number } & ({ enrolled: number } | { waitlisted: number })> = {
+  'CS 6250': { capacity: 1250, waitlisted: 36 },
+  'CS 6260': { capacity: 150, enrolled: 40 },
+  'CS 6300': { capacity: 1100, waitlisted: 991 },
+  'CS 6310': { capacity: 650, enrolled: 162 },
+  'CS 6440': { capacity: 500, waitlisted: 38 },
+  'CS 6460': { capacity: 200, enrolled: 191 },
+  'CS 6515': { capacity: 300, waitlisted: 999 },
+  'CS 6601': { capacity: 1450, enrolled: 815 },
+  'CS 6603': { capacity: 800, waitlisted: 704 },
+  'CS 6750': { capacity: 1350, enrolled: 482 },
+  'CS 6795': { capacity: 850, waitlisted: 96 },
+  'CS 7470': { capacity: 350, enrolled: 266 },
+  'CS 7637': { capacity: 1300, enrolled: 738 },
+  'CS 7638': { capacity: 900, enrolled: 360 },
+  'CS 7641': { capacity: 1450, enrolled: 1193 },
+  'CS 7643': { capacity: 850, enrolled: 684 },
+  'CS 7646': { capacity: 1750, enrolled: 451 },
+  'CS 7650': { capacity: 1050, waitlisted: 506 },
+  'INTA 6450': { capacity: 200, enrolled: 104 },
+  'ISYE 6420': { capacity: 200, enrolled: 143 },
+  'ISYE 6501': { capacity: 200, enrolled: 59 },
+  'ISYE 6644': { capacity: 200, enrolled: 22 },
+  'ISYE 6669': { capacity: 100, enrolled: 21 },
 }
-const fullCrns = ['26110', '24098', '25241', '35650', '27466']
+const onlineWaitlistCapacity = 999
+
+function o01Capacity(courseKey: string): Capacity {
+  const data = onlineAvailability[courseKey]
+  return 'waitlisted' in data
+    ? { capacity: data.capacity, enrolled: data.capacity, waitlisted: data.waitlisted, waitlistCapacity: onlineWaitlistCapacity }
+    : { capacity: data.capacity, enrolled: data.enrolled, waitlisted: 0, waitlistCapacity: onlineWaitlistCapacity }
+}
+
+// Repeatable pseudo-random number in [0, 1) so made-up numbers don't change between reloads.
+function seeded(crn: string, salt: number) {
+  const x = Math.sin(Number(crn) * 12.9898 + salt * 78.233) * 43758.5453
+  return x - Math.floor(x)
+}
+
+// Made-up availability for A, OAN and OCY sections: 100–200 seats and a 50–100 seat waitlist.
+// Both are based on how full the course's O01 section is:
+// - In-person (A) sections are half as full as O01.
+// - Other online sections (OAN, OCY) have 20 more open seats than O01's fill rate would give.
+// Hand-set registered counts for sections where the rules above give an odd result.
+const enrolledOverrides: Record<string, number> = {
+  '26158': 5, // ISYE 6644 OAN would otherwise show 0 registered
+}
+
+function otherSectionCapacity(crn: string, section: SectionCode, o01: Capacity): Capacity {
+  const capacity = 100 + Math.round(seeded(crn, 1) * 10) * 10
+  const waitlistCapacity = 50 + Math.round(seeded(crn, 2) * 10) * 5
+  const o01FillShare = o01.enrolled / o01.capacity
+  const enrolled =
+    section === 'A'
+      ? Math.round((capacity * o01FillShare) / 2)
+      : Math.max(0, Math.round(capacity * o01FillShare) - 20)
+  return { capacity, enrolled: enrolledOverrides[crn] ?? enrolled, waitlisted: 0, waitlistCapacity }
+}
 
 const initialActions: Record<string, ResultAction> = {
   '24849': 'registered',
-  '28965': 'waitlisted',
+  '26110': 'waitlisted',
 }
 
 function formatTime(value: string) {
@@ -294,16 +349,9 @@ export const courseResults: CourseResult[] = catalog.flatMap((course) =>
     if (!crn) return []
     const online = section !== 'A'
     const pattern = online ? null : meetingPatterns[inPersonIndex++ % meetingPatterns.length]
-    const crnNumber = Number(crn)
-    const capacity =
-      capacityOverrides[crn] ??
-      (fullCrns.includes(crn)
-        ? { seats: '100/100 filled', enrollment: `${(crnNumber % 25) + 2}/100 waitlisted`, open: false }
-        : {
-            seats: `${(crnNumber % 23) + 3} seats available`,
-            enrollment: `${100 - ((crnNumber % 23) + 3)}/100 filled`,
-            open: true,
-          })
+    const o01 = o01Capacity(`${course.subject} ${course.number}`)
+    const capacity = section === 'O01' ? o01 : otherSectionCapacity(crn, section, o01)
+    const open = capacity.enrolled < capacity.capacity
     return [
       {
         code: `${course.subject} ${course.number} ${section}`,
@@ -316,11 +364,16 @@ export const courseResults: CourseResult[] = catalog.flatMap((course) =>
           ? [pattern.days.join('/'), `${formatTime(pattern.start)} – ${formatTime(pattern.end)}`]
           : ['–'],
         campus: online ? 'Online' : 'Georgia Tech-Atlanta',
-        seats: capacity.seats,
-        enrollment: capacity.enrollment,
+        seats: open
+          ? `${capacity.capacity - capacity.enrolled} seats available`
+          : `${capacity.enrolled}/${capacity.capacity} registered`,
+        enrollment: open
+          ? `${capacity.enrolled}/${capacity.capacity} registered`
+          : `${capacity.waitlisted}/${capacity.waitlistCapacity} waitlisted`,
+        ...capacity,
         online,
-        open: capacity.open,
-        initialAction: initialActions[crn] ?? (capacity.open ? 'register' : 'waitlist'),
+        open,
+        initialAction: initialActions[crn] ?? (open ? 'register' : 'waitlist'),
         courseNumber: course.number,
         startTime: pattern?.start ?? '',
         endTime: pattern?.end ?? '',
@@ -334,21 +387,31 @@ export function instructorNames(instructor: string) {
   return instructor.split('; ')
 }
 
-
 export function nextWaitlistPosition(waitlistText: string) {
   const match = waitlistText.match(/(\d+)\s*\/\s*\d+\s+waitlisted/i)
   return match ? Number(match[1]) + 1 : 1
 }
 
-export function savedCourseAvailability(course: RegistrationRow) {
-  const catalogCourse = courseResults.find((result) => result.crn === course.crn)
-  if (course.status === 'waitlisted') {
-    const waitlistCapacity = catalogCourse?.enrollment.match(/\d+\s*\/\s*\d+\s+waitlisted/i)?.[0]
-    return `Full · ${waitlistCapacity || '0/100 waitlisted'}`
+// Capacity wording. Search results use the long form; saved classes use the short one.
+export function capacityLong(course: CourseResult) {
+  const seatsLeft = course.capacity - course.enrolled
+  if (course.open) {
+    return {
+      open: true,
+      headline: `OPEN: ${seatsLeft} seats available`,
+      detail: `${course.enrolled}/${course.capacity} registered`,
+    }
   }
-  if (catalogCourse?.seats.toLowerCase().includes('seats available')) {
-    return catalogCourse.seats
+  return {
+    open: false,
+    headline: `FULL: ${course.waitlisted}/${course.waitlistCapacity} waitlisted`,
+    detail: `${course.enrolled}/${course.capacity} registered`,
   }
-  const fallbackSeats = (Number(course.crn.slice(-2)) % 16) + 4
-  return `${fallbackSeats} seats available`
+}
+
+export function capacityShort(course: CourseResult) {
+  const registered = `${course.enrolled}/${course.capacity} registered`
+  return course.open
+    ? `OPEN · ${registered} · ${course.capacity - course.enrolled} seats available`
+    : `FULL · ${registered} · ${course.waitlisted}/${course.waitlistCapacity} waitlisted`
 }

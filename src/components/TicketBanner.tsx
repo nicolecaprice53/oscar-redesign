@@ -3,9 +3,13 @@ import { Icon } from './Icon'
 export function TicketBanner({
   registrationActive,
   countdownLabel,
+  calendarAdded,
+  onAddToCalendar,
 }: {
   registrationActive: boolean
   countdownLabel: string
+  calendarAdded: boolean
+  onAddToCalendar: () => void
 }) {
   return (
   <section className="ticket-banner" aria-label="Registration time ticket">
@@ -26,8 +30,8 @@ export function TicketBanner({
       >
         {registrationActive ? 'Registration is open' : `Opens in ${countdownLabel}`}
       </div>
-      <button className="outline-button calendar-add" type="button">
-        Add to Calendar
+      <button className="outline-button calendar-add" onClick={onAddToCalendar} type="button">
+        {calendarAdded ? 'Added to Calendar' : 'Add to Calendar'}
       </button>
     </div>
     <button className="banner-close" type="button" aria-label="Dismiss notification">

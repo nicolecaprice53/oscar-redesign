@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { courseResults } from '../data/courses'
+import { capacityShort, courseResults } from '../data/courses'
 import { CourseDetails } from './CourseDetails'
 import { Icon } from './Icon'
 
@@ -7,10 +7,9 @@ type SavedClassesProps = {
   code: string
   title: string
   crn: string
-  availability: string
-  availabilityTone: 'green' | 'orange'
   action: 'Register' | 'Waitlist'
   note?: string
+  onNoteChange: (note: string) => void
   onAction: () => void
   onRemove: () => void
   order: number
@@ -26,10 +25,9 @@ export function SavedClasses({
   code,
   title,
   crn,
-  availability,
-  availabilityTone,
   action,
   note,
+  onNoteChange,
   onAction,
   onRemove,
   order,
@@ -102,8 +100,13 @@ export function SavedClasses({
               </span>
             </span>
             <span className="course-meta">
-              CRN {crn} · 3 hours ·{' '}
-              <span className={availabilityTone === 'green' ? 'available' : 'waitlisted'}>{availability}</span>
+              CRN {crn}
+              {course && (
+                <>
+                  {' · '}
+                  <span className={course.open ? 'available' : 'waitlisted'}>{capacityShort(course)}</span>
+                </>
+              )}
             </span>
           </button>
           <button
@@ -119,12 +122,69 @@ export function SavedClasses({
             <Icon name="trash" size={16} />
           </button>
         </div>
-        {expanded && course && <CourseDetails className="saved-course-info" course={course} />}
-        <div className={`note-row ${note ? 'has-note' : ''}`}>
-          <span>{note || 'Add notes'}</span>
-          <Icon name="edit" size={15} />
-        </div>
+        {expanded && course && <CourseDetails className="saved-course-info" course={course} showHours />}
+        <NoteEditor code={code} note={note ?? ''} onSave={onNoteChange} />
       </div>
     </article>
+  )
+}
+
+function NoteEditor({ code, note, onSave }: { code: string; note: string; onSave: (note: string) => void }) {
+  const [editing, setEditing] = useState(false)
+  const [draft, setDraft] = useState(note)
+
+  const startEditing = () => {
+    setDraft(note)
+    setEditing(true)
+  }
+  const save = () => {
+    onSave(draft.trim())
+    setEditing(false)
+  }
+
+  if (!editing) {
+    return (
+      <button
+        aria-label={note ? `Edit note for ${code}` : `Add a note for ${code}`}
+        className={`note-row ${note ? 'has-note' : ''}`}
+        onClick={startEditing}
+        type="button"
+      >
+        <span>{note || 'Add notes'}</span>
+        <Icon name="edit" size={15} />
+      </button>
+    )
+  }
+
+  return (
+    <div className="note-editor">
+      <textarea
+        aria-label={`Note for ${code}`}
+        autoFocus
+        maxLength={200}
+        onChange={(event) => setDraft(event.target.value)}
+        onFocus={(event) => event.currentTarget.select()}
+        onKeyDown={(event) => {
+          // Enter saves, Shift+Enter adds a line break, Escape cancels
+          if (event.key === 'Enter' && !event.shiftKey) {
+            event.preventDefault()
+            save()
+          } else if (event.key === 'Escape') {
+            setEditing(false)
+          }
+        }}
+        placeholder="Add a note about this class"
+        rows={2}
+        value={draft}
+      />
+      <div className="note-editor-actions">
+        <button className="outline-button note-cancel" onClick={() => setEditing(false)} type="button">
+          Cancel
+        </button>
+        <button className="note-save" onClick={save} type="button">
+          Save
+        </button>
+      </div>
+    </div>
   )
 }

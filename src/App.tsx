@@ -12,11 +12,29 @@ import {
   courseResults,
   instructorNames,
   nextWaitlistPosition,
-  savedCourseAvailability,
   type CourseResult,
   type RegistrationRow,
   type ResultAction,
 } from './data/courses'
+
+// Classes already in the Saved classes list when the prototype loads
+const initialSavedCrns = ['24097', '24830', '24101']
+const initialNotes: Record<string, string> = {
+  '24830': 'Backup if the CS 6515 waitlist doesn’t clear',
+}
+
+// Builds a saved/registration row from the catalog, waitlisting if the section is full.
+function savedRowFor(crn: string): RegistrationRow {
+  const course = courseResults.find((result) => result.crn === crn)!
+  return {
+    title: course.title,
+    details: course.code,
+    crn,
+    hours: course.hours,
+    status: course.open ? 'registered' : 'waitlisted',
+    statusLabel: course.open ? 'Registered ✓' : `Waitlisted #${nextWaitlistPosition(course.enrollment)}`,
+  }
+}
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<AppTab>('register')
@@ -42,12 +60,12 @@ export default function App() {
   )
   const [registrations, setRegistrations] = useState<RegistrationRow[]>([
     {
-      title: 'Mobile and Ubiquitous Computing',
-      details: 'CS 7470 O01',
-      crn: '28965',
+      title: 'Intro to Graduate Algorithms',
+      details: 'CS 6515 O01',
+      crn: '26110',
       hours: 3,
       status: 'waitlisted',
-      statusLabel: 'Waitlisted #6',
+      statusLabel: 'Waitlisted #87',
     },
     {
       title: 'Human-Computer Interaction',
@@ -58,9 +76,12 @@ export default function App() {
       statusLabel: 'Registered ✓',
     },
   ])
+  // Shared so adding from the banner or the Information tab updates both buttons
+  const [calendarAdded, setCalendarAdded] = useState(false)
+  const [notes, setNotes] = useState<Record<string, string>>(initialNotes)
   const [removedSavedCourses, setRemovedSavedCourses] = useState<string[]>([])
   const [withdrawnSavedCourses, setWithdrawnSavedCourses] = useState<RegistrationRow[]>([])
-  const [savedCourseOrder, setSavedCourseOrder] = useState(['24097', '24830', '24101'])
+  const [savedCourseOrder, setSavedCourseOrder] = useState(initialSavedCrns)
   const [draggedCourse, setDraggedCourse] = useState<string | null>(null)
   const lastDragTarget = useRef<string | null>(null)
 
@@ -106,7 +127,7 @@ export default function App() {
           }
         : course
     setRegistrations((current) => current.filter((registeredCourse) => registeredCourse.crn !== course.crn))
-    if (['24097', '24830', '24101'].includes(course.crn)) {
+    if (initialSavedCrns.includes(course.crn)) {
       setRemovedSavedCourses((current) => current.filter((crn) => crn !== course.crn))
     } else {
       setWithdrawnSavedCourses((current) =>
@@ -227,7 +248,7 @@ export default function App() {
     )
   })
   const visibleSavedCrns = new Set([
-    ...['24097', '24830', '24101'].filter((crn) => !removedSavedCourses.includes(crn)),
+    ...initialSavedCrns.filter((crn) => !removedSavedCourses.includes(crn)),
     ...withdrawnSavedCourses.map((course) => course.crn),
   ])
 
@@ -244,10 +265,20 @@ export default function App() {
       <AppHeader activeTab={activeTab} onTabChange={setActiveTab} />
 
       {activeTab === 'information' ? (
-        <InformationPage onWithdraw={withdrawCourse} registrations={registrations} />
+        <InformationPage
+          calendarAdded={calendarAdded}
+          onAddToCalendar={() => setCalendarAdded(true)}
+          onWithdraw={withdrawCourse}
+          registrations={registrations}
+        />
       ) : (
       <main>
-        <TicketBanner countdownLabel={countdownLabel} registrationActive={registrationActive} />
+        <TicketBanner
+          calendarAdded={calendarAdded}
+          countdownLabel={countdownLabel}
+          onAddToCalendar={() => setCalendarAdded(true)}
+          registrationActive={registrationActive}
+        />
 
         <h1>Register for Classes</h1>
 
@@ -295,7 +326,7 @@ export default function App() {
           <div className="filters-panel">
             <div className="filters-label">FILTERS</div>
             <div className="filter-grid">
-              <select className="field select-field" value={subject} onChange={(event) => setSubject(event.target.value)}>
+              <select className={`field select-field ${!subject ? 'placeholder-select' : ''}`} value={subject} onChange={(event) => setSubject(event.target.value)}>
                 <option value="">Subject</option>
                 <option value="CS">Computer Science (CS)</option>
                 <option value="ISYE">Industrial &amp; Systems Engineering (ISYE)</option>
@@ -342,7 +373,7 @@ export default function App() {
                 )}
               </div>
               <select
-                className="field select-field section-field"
+                className={`field select-field section-field ${!section ? 'placeholder-select' : ''}`}
                 onChange={(event) => setSection(event.target.value)}
                 value={section}
               >
@@ -438,110 +469,44 @@ export default function App() {
           <section className="card saved-card">
             <h2>Saved classes</h2>
             <div className="saved-list">
-              {!removedSavedCourses.includes('24097') && (
-                <SavedClasses
-                  action="Register"
-                  availability="22 seats available"
-                  availabilityTone="green"
-                  code="CS 6300 O01"
-                  crn="24097"
-                  isDragging={draggedCourse === '24097'}
-                  onAction={() =>
-                    addSavedCourseToRegistration({
-                      title: 'Software Development Process',
-                      details: 'CS 6300 O01',
-                      crn: '24097',
-                      hours: 3,
-                      status: 'registered',
-                      statusLabel: 'Registered ✓',
-                    })
-                  }
-                  onDragStart={() => {
-                    lastDragTarget.current = '24097'
-                    setDraggedCourse('24097')
-                  }}
-                  onDragEnd={finishSavedCourseDrag}
-                  onDragEnter={() => moveSavedCourse('24097')}
-                  onDrop={finishSavedCourseDrag}
-                  onRemove={() => removeSavedCourse('24097')}
-                  order={savedCourseOrder.indexOf('24097')}
-                  registrationActive={registrationActive}
-                  title="Software Development Process"
-                />
-              )}
-              {!removedSavedCourses.includes('24830') && (
-                <SavedClasses
-                  action="Waitlist"
-                  availability="Full · 12/100 waitlisted"
-                  availabilityTone="orange"
-                  code="CS 7646 O01"
-                  crn="24830"
-                  isDragging={draggedCourse === '24830'}
-                  note="Backup if the CS 7470 waitlist doesn’t clear"
-                  onAction={() =>
-                    addSavedCourseToRegistration({
-                      title: 'Machine Learning for Trading',
-                      details: 'CS 7646 O01',
-                      crn: '24830',
-                      hours: 3,
-                      status: 'waitlisted',
-                      statusLabel: `Waitlisted #${nextWaitlistPosition('12/100 waitlisted')}`,
-                    })
-                  }
-                  onDragStart={() => {
-                    lastDragTarget.current = '24830'
-                    setDraggedCourse('24830')
-                  }}
-                  onDragEnd={finishSavedCourseDrag}
-                  onDragEnter={() => moveSavedCourse('24830')}
-                  onDrop={finishSavedCourseDrag}
-                  onRemove={() => removeSavedCourse('24830')}
-                  order={savedCourseOrder.indexOf('24830')}
-                  registrationActive={registrationActive}
-                  title="Machine Learning for Trading"
-                />
-              )}
-              {!removedSavedCourses.includes('24101') && (
-                <SavedClasses
-                  action="Register"
-                  availability="8 seats available"
-                  availabilityTone="green"
-                  code="CS 6440 O01"
-                  crn="24101"
-                  isDragging={draggedCourse === '24101'}
-                  onAction={() =>
-                    addSavedCourseToRegistration({
-                      title: 'Intro to Health Informatics',
-                      details: 'CS 6440 O01',
-                      crn: '24101',
-                      hours: 3,
-                      status: 'registered',
-                      statusLabel: 'Registered ✓',
-                    })
-                  }
-                  onDragStart={() => {
-                    lastDragTarget.current = '24101'
-                    setDraggedCourse('24101')
-                  }}
-                  onDragEnd={finishSavedCourseDrag}
-                  onDragEnter={() => moveSavedCourse('24101')}
-                  onDrop={finishSavedCourseDrag}
-                  onRemove={() => removeSavedCourse('24101')}
-                  order={savedCourseOrder.indexOf('24101')}
-                  registrationActive={registrationActive}
-                  title="Intro to Health Informatics"
-                />
-              )}
+              {initialSavedCrns
+                .filter((crn) => !removedSavedCourses.includes(crn))
+                .map((crn) => {
+                  const course = savedRowFor(crn)
+                  return (
+                    <SavedClasses
+                      action={course.status === 'waitlisted' ? 'Waitlist' : 'Register'}
+                      code={course.details}
+                      crn={crn}
+                      isDragging={draggedCourse === crn}
+                      key={crn}
+                      note={notes[crn]}
+                      onNoteChange={(note) => setNotes((current) => ({ ...current, [crn]: note }))}
+                      onAction={() => addSavedCourseToRegistration(course)}
+                      onDragStart={() => {
+                        lastDragTarget.current = crn
+                        setDraggedCourse(crn)
+                      }}
+                      onDragEnd={finishSavedCourseDrag}
+                      onDragEnter={() => moveSavedCourse(crn)}
+                      onDrop={finishSavedCourseDrag}
+                      onRemove={() => removeSavedCourse(crn)}
+                      order={savedCourseOrder.indexOf(crn)}
+                      registrationActive={registrationActive}
+                      title={course.title}
+                    />
+                  )
+                })}
               {withdrawnSavedCourses.map((course) => (
                 <SavedClasses
                   action={course.status === 'waitlisted' ? 'Waitlist' : 'Register'}
-                  availability={savedCourseAvailability(course)}
-                  availabilityTone={course.status === 'waitlisted' ? 'orange' : 'green'}
                   code={course.details}
                   crn={course.crn}
                   isDragging={draggedCourse === course.crn}
                   key={course.crn}
+                  note={notes[course.crn]}
                   onAction={() => addSavedCourseToRegistration(course)}
+                  onNoteChange={(note) => setNotes((current) => ({ ...current, [course.crn]: note }))}
                   onDragStart={() => {
                     lastDragTarget.current = course.crn
                     setDraggedCourse(course.crn)

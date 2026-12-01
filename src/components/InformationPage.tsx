@@ -5,12 +5,15 @@ import { Icon } from './Icon'
 export function InformationPage({
   registrations,
   onWithdraw,
+  calendarAdded,
+  onAddToCalendar,
 }: {
   registrations: RegistrationRow[]
   onWithdraw: (course: RegistrationRow) => void
+  calendarAdded: boolean
+  onAddToCalendar: () => void
 }) {
   const [holdCleared, setHoldCleared] = useState(false)
-  const [calendarAdded, setCalendarAdded] = useState(false)
   const registeredHours = registrations.reduce((total, course) => total + course.hours, 0)
   const overMaximum = registeredHours > 7
 
@@ -25,7 +28,7 @@ export function InformationPage({
             <strong>Tue, Nov 24 · 10:00 AM ET</strong>
             <div className="ticket-summary-bottom">
               <small>Ends Fri, Dec 18 · 5:00 PM ET</small>
-              <button className="outline-button calendar-add" type="button" onClick={() => setCalendarAdded(true)}>
+              <button className="outline-button calendar-add" type="button" onClick={onAddToCalendar}>
                 {calendarAdded ? 'Added to Calendar' : 'Add to Calendar'}
               </button>
             </div>

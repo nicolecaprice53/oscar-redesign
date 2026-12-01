@@ -1,7 +1,16 @@
 import type { CourseResult } from '../data/courses'
 
 // Expanded section details, shared by search results and saved classes.
-export function CourseDetails({ course, className = '' }: { course: CourseResult; className?: string }) {
+export function CourseDetails({
+  course,
+  className = '',
+  showHours = false,
+}: {
+  course: CourseResult
+  className?: string
+  // Saved classes have no Hours column, so they show credit hours here instead.
+  showHours?: boolean
+}) {
   return (
     <div className={`expanded-course-info ${className}`}>
       <div>
@@ -12,6 +21,7 @@ export function CourseDetails({ course, className = '' }: { course: CourseResult
         <strong>Section details</strong>
         <span>
           Instructor: {course.instructor} · CRN {course.crn}
+          {showHours && ` · ${course.hours} hours`}
         </span>
       </div>
       <div>
