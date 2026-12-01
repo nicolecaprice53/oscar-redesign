@@ -28,7 +28,6 @@ export default function App() {
   const [queryInput, setQueryInput] = useState('')
   const [subject, setSubject] = useState('')
   const [courseNumber, setCourseNumber] = useState('')
-  const [courseNumberInput, setCourseNumberInput] = useState('')
   const [title, setTitle] = useState('')
   const [titleInput, setTitleInput] = useState('')
   const [section, setSection] = useState('')
@@ -37,7 +36,7 @@ export default function App() {
   const [openOnly, setOpenOnly] = useState(false)
   const [advancedFilters, setAdvancedFilters] = useState<AdvancedFilterValues>(emptyAdvancedFilters)
   const { instructors, courseMin, courseMax, creditMin, creditMax, startTime, endTime, meetingDays } = advancedFilters
-  const [activeSuggestions, setActiveSuggestions] = useState<'search' | 'courseNumber' | 'title' | null>(null)
+  const [activeSuggestions, setActiveSuggestions] = useState<'search' | 'title' | null>(null)
   const [resultActions, setResultActions] = useState<Record<string, ResultAction>>(
     Object.fromEntries(courseResults.map((course) => [course.crn, course.initialAction])),
   )
@@ -156,6 +155,11 @@ export default function App() {
     })
   }
 
+  const removeSavedCourse = (crn: string) => {
+    setRemovedSavedCourses((current) => (current.includes(crn) ? current : [...current, crn]))
+    setWithdrawnSavedCourses((current) => current.filter((savedCourse) => savedCourse.crn !== crn))
+  }
+
   const finishSavedCourseDrag = () => {
     setDraggedCourse(null)
     lastDragTarget.current = null
@@ -194,13 +198,6 @@ export default function App() {
           .includes(queryInput.trim().toLowerCase()),
       )
     : []
-  const courseNumberSuggestions = [
-    ...new Set(
-      courseResults
-        .map((course) => String(course.courseNumber))
-        .filter((number) => number.includes(courseNumberInput.trim())),
-    ),
-  ]
   const titleSuggestions = [
     ...new Set(
       courseResults
@@ -302,44 +299,15 @@ export default function App() {
                 <option value="">Subject</option>
                 <option value="CS">Computer Science (CS)</option>
                 <option value="ISYE">Industrial &amp; Systems Engineering (ISYE)</option>
-                <option value="CSE">Computational Science &amp; Engineering (CSE)</option>
                 <option value="INTA">International Affairs (INTA)</option>
               </select>
-              <div className="suggestion-field-wrap">
-                <input
-                  aria-autocomplete="list"
-                  className="field"
-                  onBlur={() => window.setTimeout(() => setActiveSuggestions(null), 120)}
-                  onChange={(event) => {
-                    setCourseNumberInput(event.target.value)
-                    setActiveSuggestions('courseNumber')
-                  }}
-                  onFocus={() => setActiveSuggestions('courseNumber')}
-                  placeholder="Course Number"
-                  value={courseNumberInput}
-                />
-                {activeSuggestions === 'courseNumber' &&
-                  courseNumberInput.trim() &&
-                  courseNumberSuggestions.length > 0 && (
-                    <div className="suggestions-menu compact-suggestions" role="listbox">
-                      {courseNumberSuggestions.map((number) => (
-                        <button
-                          key={number}
-                          onClick={() => {
-                            setCourseNumber(number)
-                            setCourseNumberInput(number)
-                            setActiveSuggestions(null)
-                          }}
-                          onMouseDown={(event) => event.preventDefault()}
-                          role="option"
-                          type="button"
-                        >
-                          {number}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-              </div>
+              <input
+                aria-label="Course Number"
+                className="field"
+                onChange={(event) => setCourseNumber(event.target.value)}
+                placeholder="Course Number"
+                value={courseNumber}
+              />
               <div className="suggestion-field-wrap">
                 <input
                   aria-autocomplete="list"
@@ -460,8 +428,8 @@ export default function App() {
           </div>
           <h2>Search for classes to add</h2>
           <p>
-            Enter a course name, subject, number, CRN or instructor above, or use the
-            <br className="desktop-break" /> filters to browse. Register or save sections for later.
+            Enter a course name, subject, number, CRN or instructor above, or 
+            <br className="desktop-break" /> use the filters to browse. Register or save sections for later.
           </p>
         </section>
         )}
@@ -495,6 +463,7 @@ export default function App() {
                   onDragEnd={finishSavedCourseDrag}
                   onDragEnter={() => moveSavedCourse('24097')}
                   onDrop={finishSavedCourseDrag}
+                  onRemove={() => removeSavedCourse('24097')}
                   order={savedCourseOrder.indexOf('24097')}
                   registrationActive={registrationActive}
                   title="Software Development Process"
@@ -526,6 +495,7 @@ export default function App() {
                   onDragEnd={finishSavedCourseDrag}
                   onDragEnter={() => moveSavedCourse('24830')}
                   onDrop={finishSavedCourseDrag}
+                  onRemove={() => removeSavedCourse('24830')}
                   order={savedCourseOrder.indexOf('24830')}
                   registrationActive={registrationActive}
                   title="Machine Learning for Trading"
@@ -556,6 +526,7 @@ export default function App() {
                   onDragEnd={finishSavedCourseDrag}
                   onDragEnter={() => moveSavedCourse('24101')}
                   onDrop={finishSavedCourseDrag}
+                  onRemove={() => removeSavedCourse('24101')}
                   order={savedCourseOrder.indexOf('24101')}
                   registrationActive={registrationActive}
                   title="Intro to Health Informatics"
@@ -578,6 +549,7 @@ export default function App() {
                   onDragEnd={finishSavedCourseDrag}
                   onDragEnter={() => moveSavedCourse(course.crn)}
                   onDrop={finishSavedCourseDrag}
+                  onRemove={() => removeSavedCourse(course.crn)}
                   order={savedCourseOrder.indexOf(course.crn)}
                   registrationActive={registrationActive}
                   title={course.title}

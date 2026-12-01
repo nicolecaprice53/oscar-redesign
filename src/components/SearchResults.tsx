@@ -1,5 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { instructorNames, nextWaitlistPosition, type CourseResult, type ResultAction } from '../data/courses'
+import { CourseDetails } from './CourseDetails'
+import { DayBar } from './DayBar'
 import { Icon } from './Icon'
 
 export function SearchResults({
@@ -20,21 +22,20 @@ export function SearchResults({
   onAction: (course: CourseResult) => void
 }) {
   const [expandedCrns, setExpandedCrns] = useState<string[]>([])
-  const tableRef = useRef<HTMLElement>(null)
+  const bodyRef = useRef<HTMLDivElement>(null)
   const [maxHeight, setMaxHeight] = useState<number>()
 
-  // Cap the table so six rows are visible; the rest scroll under the sticky header.
+  // Cap the rows area so six rows are visible; the rest scroll below the header.
   useLayoutEffect(() => {
-    const table = tableRef.current
-    if (!table) return
+    const body = bodyRef.current
+    if (!body) return
     const measure = () => {
-      const rows = table.querySelectorAll<HTMLElement>('.result-row')
-      const borders = table.offsetHeight - table.clientHeight
-      setMaxHeight(rows.length > 6 ? rows[6].offsetTop + borders : undefined)
+      const rows = body.querySelectorAll<HTMLElement>('.result-row')
+      setMaxHeight(rows.length > 6 ? rows[6].offsetTop : undefined)
     }
     measure()
     const observer = new ResizeObserver(measure)
-    observer.observe(table)
+    observer.observe(body)
     return () => observer.disconnect()
   }, [courses, expandedCrns])
 
@@ -51,7 +52,7 @@ export function SearchResults({
   }
 
   return (
-    <section aria-label="Course search results" className="results-table" ref={tableRef} style={{ maxHeight }}>
+    <section aria-label="Course search results" className="results-table">
       <div className="results-header">
         <span>Class</span>
         <span>Hours</span>
@@ -61,6 +62,7 @@ export function SearchResults({
         <span>Capacity</span>
         <span>Action</span>
       </div>
+      <div className="results-body" ref={bodyRef} style={{ maxHeight }}>
       {courses.map((course) => {
         const action = actions[course.crn]
         const expanded = expandedCrns.includes(course.crn)
@@ -99,11 +101,14 @@ export function SearchResults({
               ))}
             </div>
             <div data-label="Meeting Times">
-              {course.meeting.map((line) => (
-                <span className="meeting-line" key={line}>
-                  {line}
+              {course.days.length > 0 ? (
+                <span className="meeting-days-time">
+                  <DayBar days={course.days} />
+                  <span className="meeting-time">{course.meeting[1]}</span>
                 </span>
-              ))}
+              ) : (
+                <span className="meeting-line">–</span>
+              )}
             </div>
             <div data-label="Campus">{course.campus}</div>
             <div data-label="Capacity">
@@ -145,27 +150,11 @@ export function SearchResults({
                 )}
               </div>
             </div>
-            {expanded && (
-              <div className="expanded-course-info">
-                <div>
-                  <strong>Course information</strong>
-                  <span>{course.description}</span>
-                </div>
-                <div>
-                  <strong>Section details</strong>
-                  <span>
-                    Instructor: {course.instructor} · CRN {course.crn}
-                  </span>
-                </div>
-                <div>
-                  <strong>Meeting pattern</strong>
-                  <span>{course.meeting.join(' · ')}</span>
-                </div>
-              </div>
-            )}
+            {expanded && <CourseDetails course={course} />}
           </article>
         )
       })}
+      </div>
     </section>
   )
 }

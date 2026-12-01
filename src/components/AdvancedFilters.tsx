@@ -26,6 +26,16 @@ export const emptyAdvancedFilters: AdvancedFilterValues = {
 
 const allInstructors = [...new Set(courseResults.flatMap((course) => instructorNames(course.instructor)))]
 
+const meetingDayOptions = [
+  { day: 'Sun', name: 'Sunday' },
+  { day: 'Mon', name: 'Monday' },
+  { day: 'Tue', name: 'Tuesday' },
+  { day: 'Wed', name: 'Wednesday' },
+  { day: 'Thu', name: 'Thursday' },
+  { day: 'Fri', name: 'Friday' },
+  { day: 'Sat', name: 'Saturday' },
+]
+
 // 7:00 AM to 10:00 PM in 15-minute steps
 const timeOptions = Array.from({ length: 61 }, (_, index) => {
   const totalMinutes = 7 * 60 + index * 15
@@ -171,6 +181,29 @@ export function AdvancedFilters({
           </div>
         </fieldset>
 
+        <fieldset className="advanced-control days-control">
+          <legend>Meeting Days</legend>
+          <div className="day-options">
+            {meetingDayOptions.map(({ day, name }) => (
+              <label key={day} title={name}>
+                <input
+                  checked={filters.meetingDays.includes(day)}
+                  onChange={(event) =>
+                    update({
+                    meetingDays: event.target.checked
+                      ? [...filters.meetingDays, day]
+                      : filters.meetingDays.filter((item) => item !== day),
+                  })
+                  }
+                  aria-label={name}
+                  type="checkbox"
+                />
+                <span aria-hidden="true">{day}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
         <fieldset className="advanced-control range-control time-control">
           <legend>Meeting Time Range</legend>
           <div>
@@ -201,28 +234,6 @@ export function AdvancedFilters({
                 </option>
               ))}
             </select>
-          </div>
-        </fieldset>
-
-        <fieldset className="advanced-control days-control">
-          <legend>Meeting Days</legend>
-          <div className="day-options">
-            {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => (
-              <label key={day}>
-                <input
-                  checked={filters.meetingDays.includes(day)}
-                  onChange={(event) =>
-                    update({
-                    meetingDays: event.target.checked
-                      ? [...filters.meetingDays, day]
-                      : filters.meetingDays.filter((item) => item !== day),
-                  })
-                  }
-                  type="checkbox"
-                />
-                <span>{day}</span>
-              </label>
-            ))}
           </div>
         </fieldset>
       </div>

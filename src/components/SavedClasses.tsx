@@ -1,3 +1,6 @@
+import { useState } from 'react'
+import { courseResults } from '../data/courses'
+import { CourseDetails } from './CourseDetails'
 import { Icon } from './Icon'
 
 type SavedClassesProps = {
@@ -9,6 +12,7 @@ type SavedClassesProps = {
   action: 'Register' | 'Waitlist'
   note?: string
   onAction: () => void
+  onRemove: () => void
   order: number
   isDragging: boolean
   onDragStart: () => void
@@ -27,6 +31,7 @@ export function SavedClasses({
   action,
   note,
   onAction,
+  onRemove,
   order,
   isDragging,
   onDragStart,
@@ -35,6 +40,9 @@ export function SavedClasses({
   onDrop,
   registrationActive,
 }: SavedClassesProps) {
+  const [expanded, setExpanded] = useState(false)
+  const course = courseResults.find((result) => result.crn === crn)
+
   return (
     <article
       className={`saved-course ${isDragging ? 'is-dragging' : ''}`}
@@ -78,14 +86,26 @@ export function SavedClasses({
       </div>
       <div className="course-content">
         <div className="course-topline">
-          <div className="saved-course-details">
-            <span className="course-code">{code}</span>
-            <span> · {title}</span>
-            <div className="course-meta">
-              CRN {crn} · 3 hours · Online ·{' '}
+          <button
+            aria-expanded={expanded}
+            className="saved-course-details"
+            onClick={() => setExpanded((current) => !current)}
+            type="button"
+          >
+            <span className="saved-course-title">
+              <span className={`saved-course-chevron ${expanded ? 'expanded' : ''}`}>
+                <Icon name="chevron" size={14} />
+              </span>
+              <span>
+                <span className="course-code">{code}</span>
+                <span> · {title}</span>
+              </span>
+            </span>
+            <span className="course-meta">
+              CRN {crn} · 3 hours ·{' '}
               <span className={availabilityTone === 'green' ? 'available' : 'waitlisted'}>{availability}</span>
-            </div>
-          </div>
+            </span>
+          </button>
           <button
             className={`course-action ${action === 'Waitlist' ? 'secondary' : ''}`}
             disabled={!registrationActive}
@@ -95,10 +115,11 @@ export function SavedClasses({
           >
             {action}
           </button>
-          <button className="icon-button compact" type="button" aria-label={`Remove ${code}`}>
+          <button className="icon-button compact" onClick={onRemove} type="button" aria-label={`Remove ${code}`}>
             <Icon name="trash" size={16} />
           </button>
         </div>
+        {expanded && course && <CourseDetails className="saved-course-info" course={course} />}
         <div className={`note-row ${note ? 'has-note' : ''}`}>
           <span>{note || 'Add notes'}</span>
           <Icon name="edit" size={15} />

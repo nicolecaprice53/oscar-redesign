@@ -583,7 +583,8 @@ h1 {
 
 .advanced-panel {
   display: grid;
-  grid-template-columns: 1.15fr 1fr 1fr 1.35fr;
+  /* Instructor | Course range | Credit range | Meeting days | Meeting time */
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 0.8fr) auto minmax(0, 1.35fr);
   gap: 16px;
   padding: 16px;
   border: 1px solid #d8dde5;
@@ -749,14 +750,8 @@ h1 {
   color: #202938;
 }
 
-.days-control {
-  grid-column: 1 / -1;
-}
-
 .day-options {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(55px, 1fr));
-  gap: 8px;
+  display: flex;
 }
 
 .day-options label {
@@ -769,22 +764,103 @@ h1 {
   pointer-events: none;
 }
 
+.day-options label {
+  position: relative;
+}
+
+/* Attached day toggles: overlap borders so they read as one control */
+.day-options label + label {
+  margin-left: -1px;
+}
+
 .day-options span {
+  padding: 0 7px;
   height: 34px;
   display: grid;
   place-items: center;
   border: 1px solid #bec8d6;
-  border-radius: 3px;
   background: #fff;
   color: #354154;
-  font-weight: 500;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Read-only meeting day strip in search results */
+/* Day strip stacked over the time; the strip stretches to the time's width */
+.meeting-days-time {
+  width: max-content;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0 auto;
+}
+
+.result-row [data-label='Meeting Times'] > .meeting-line {
+  text-align: center;
+}
+
+.meeting-time {
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.day-bar {
+  display: flex;
+}
+
+.day-bar > span {
+  flex: 1;
+  height: 17px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #bec8d6;
+  background: #fff;
+  color: #6b7482;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.day-bar > span + span {
+  margin-left: -1px;
+}
+
+.day-bar > span:first-child {
+  border-radius: 2px 0 0 2px;
+}
+
+.day-bar > span:last-child {
+  border-radius: 0 2px 2px 0;
+}
+
+.day-bar > span.meets {
+  position: relative;
+  border-color: #315b88;
+  background: #315b88;
+  color: #fff;
+}
+
+.day-options label:first-child span {
+  border-radius: 3px 0 0 3px;
+}
+
+.day-options label:last-child span {
+  border-radius: 0 3px 3px 0;
 }
 
 .day-options input:checked + span {
+  position: relative;
+  z-index: 1;
   border-color: #315b88;
-  background: #e5eef8;
-  color: #244b75;
-  font-weight: 700;
+  background: #315b88;
+  color: #fff;
+}
+
+.day-options input:focus-visible + span {
+  position: relative;
+  z-index: 2;
+  outline: 2px solid #4c78a8;
+  outline-offset: 1px;
 }
 
 .empty-search {
@@ -822,9 +898,8 @@ h1 {
 }
 
 .results-table {
-  position: relative;
   margin-top: 21px;
-  overflow-y: auto;
+  overflow: hidden;
   border: 1px solid #d4d9e0;
   border-radius: 4px;
   background: #fff;
@@ -841,11 +916,9 @@ h1 {
 }
 
 .results-header {
-  position: sticky;
-  top: 0;
-  z-index: 1;
   min-height: 38px;
-  padding: 0 16px;
+  /* Extra right padding matches the scrollbar gutter in .results-body so columns line up */
+  padding: 0 26px 0 16px;
   border-bottom: 1px solid #d9dee5;
   background: #eef0f2;
   color: #475265;
@@ -941,22 +1014,28 @@ h1 {
 }
 
 /* Keep the results scrollbar visible on macOS, where scrollbars hide by default */
-.results-table::-webkit-scrollbar {
+.results-body {
+  position: relative;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+.results-body::-webkit-scrollbar {
   width: 10px;
 }
 
-.results-table::-webkit-scrollbar-track {
+.results-body::-webkit-scrollbar-track {
   background: #f3f4f6;
 }
 
-.results-table::-webkit-scrollbar-thumb {
+.results-body::-webkit-scrollbar-thumb {
   border: 2px solid #f3f4f6;
   border-radius: 5px;
   background: #b5bdc8;
 }
 
 @supports not selector(::-webkit-scrollbar) {
-  .results-table {
+  .results-body {
     scrollbar-color: #b5bdc8 #f3f4f6;
   }
 }
@@ -989,14 +1068,16 @@ h1 {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: flex-start;
   gap: 7px;
 }
 
 .result-save {
-  min-width: 48px;
+  /* Fixed width so the button doesn't change size between "Save" and "Saved" */
+  width: 58px;
+  flex: 0 0 auto;
   height: 32px;
-  padding: 0 8px;
+  padding: 0;
   border: 1px solid #9aa9bc;
   border-radius: 3px;
   background: #fff;
@@ -1179,6 +1260,54 @@ h1 {
 
 .saved-course-details {
   min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.saved-course-title {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.saved-course-chevron {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  height: 20px;
+  margin-left: -3px;
+  color: #3c4a5d;
+}
+
+.saved-course-chevron svg {
+  transition: transform 150ms ease;
+}
+
+.saved-course-chevron.expanded svg {
+  transform: rotate(180deg);
+}
+
+.saved-course-details .course-meta {
+  display: block;
+  padding-left: 17px;
+}
+
+.saved-course-details:hover .course-code {
+  text-decoration: underline;
+}
+
+/* Saved cards are narrow, so stack the detail columns */
+.expanded-course-info.saved-course-info {
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin: 10px 0 0;
+  border: 1px solid #e1e5ea;
+  border-radius: 3px;
 }
 
 .course-code {
@@ -1198,6 +1327,14 @@ h1 {
   border-color: #a7c3df;
   background: #dfecfa;
   color: #294566;
+}
+
+/* Must come after .course-action.secondary, which otherwise wins over the shared disabled style */
+.course-action.secondary:disabled {
+  border-color: #c4c9d0;
+  background: #dfe2e6;
+  color: #747d89;
+  cursor: not-allowed;
 }
 
 .icon-button {
@@ -1647,16 +1784,8 @@ input:focus-visible {
     grid-template-columns: 1fr;
   }
 
-  .days-control {
-    grid-column: auto;
-  }
-
   .time-control {
     grid-column: auto;
-  }
-
-  .day-options {
-    grid-template-columns: repeat(4, 1fr);
   }
 
   .empty-search {
@@ -1680,7 +1809,7 @@ input:focus-visible {
     grid-template-columns: 1fr auto;
   }
 
-  .course-topline > div:first-child {
+  .course-topline > :first-child {
     grid-column: 1 / -1;
   }
 
@@ -1721,6 +1850,14 @@ input:focus-visible {
 
   .result-actions {
     justify-content: flex-start;
+  }
+
+  .meeting-days-time {
+    margin: 0;
+  }
+
+  .result-row [data-label='Meeting Times'] > .meeting-line {
+    text-align: left;
   }
 
   .expanded-course-info {
