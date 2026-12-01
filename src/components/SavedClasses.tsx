@@ -104,16 +104,22 @@ export function SavedClasses({
               {course && (
                 <>
                   {' · '}
-                  <span className={course.open ? 'available' : 'waitlisted'}>{capacityShort(course)}</span>
+                  <span className={course.open ? 'available' : course.waitlistFull ? 'closed' : 'waitlisted'}>{capacityShort(course)}</span>
                 </>
               )}
             </span>
           </button>
           <button
             className={`course-action ${action === 'Waitlist' ? 'secondary' : ''}`}
-            disabled={!registrationActive}
+            disabled={!registrationActive || course?.waitlistFull}
             onClick={onAction}
-            title={!registrationActive ? 'Registration opens when your time ticket begins' : ''}
+            title={
+              course?.waitlistFull
+                ? 'The waitlist for this section is full'
+                : !registrationActive
+                  ? 'Registration opens when your time ticket begins'
+                  : ''
+            }
             type="button"
           >
             {action}

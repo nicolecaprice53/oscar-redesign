@@ -1066,6 +1066,11 @@ h1 {
 }
 
 .capacity-full {
+  /* Amber-orange, kept distinct from the CLOSED red and readable on the grey box */
+  color: #a35a00;
+}
+
+.capacity-closed {
   color: #b42318;
 }
 
@@ -1374,6 +1379,11 @@ h1 {
 }
 
 .waitlisted {
+  color: #a35a00;
+  font-weight: 700;
+}
+
+.closed {
   color: #b42318;
   font-weight: 700;
 }

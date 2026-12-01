@@ -112,7 +112,7 @@ export function SearchResults({
             </div>
             <div data-label="Campus">{course.campus}</div>
             <div data-label="Capacity">
-              <div className={`capacity-box ${capacityLong(course).open ? 'capacity-open' : 'capacity-full'}`}>
+              <div className={`capacity-box ${course.open ? 'capacity-open' : course.waitlistFull ? 'capacity-closed' : 'capacity-full'}`}>
                 <strong>{capacityLong(course).headline}</strong>
                 <span>{capacityLong(course).detail}</span>
               </div>
@@ -140,9 +140,15 @@ export function SearchResults({
                 ) : (
                   <button
                     className={`result-action ${action === 'waitlist' ? 'secondary-result' : 'waitlist-result'}`}
-                    disabled={!registrationActive}
+                    disabled={!registrationActive || course.waitlistFull}
                     onClick={() => onAction(course)}
-                    title={!registrationActive ? 'Registration opens when your time ticket begins' : ''}
+                    title={
+                      course.waitlistFull
+                        ? 'The waitlist for this section is full'
+                        : !registrationActive
+                          ? 'Registration opens when your time ticket begins'
+                          : ''
+                    }
                     type="button"
                   >
                     {action === 'register' ? 'Register' : 'Waitlist'}

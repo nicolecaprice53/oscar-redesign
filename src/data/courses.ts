@@ -15,6 +15,8 @@ export type CourseResult = {
   waitlistCapacity: number
   online: boolean
   open: boolean
+  // Full section whose waitlist is also full: nobody can register or join the waitlist
+  waitlistFull: boolean
   initialAction: ResultAction
   courseNumber: number
   startTime: string
@@ -373,6 +375,7 @@ export const courseResults: CourseResult[] = catalog.flatMap((course) =>
         ...capacity,
         online,
         open,
+        waitlistFull: !open && capacity.waitlisted >= capacity.waitlistCapacity,
         initialAction: initialActions[crn] ?? (open ? 'register' : 'waitlist'),
         courseNumber: course.number,
         startTime: pattern?.start ?? '',
@@ -404,7 +407,7 @@ export function capacityLong(course: CourseResult) {
   }
   return {
     open: false,
-    headline: `FULL: ${course.waitlisted}/${course.waitlistCapacity} waitlisted`,
+    headline: `${course.waitlistFull ? 'CLOSED' : 'FULL'}: ${course.waitlisted}/${course.waitlistCapacity} waitlisted`,
     detail: `${course.enrolled}/${course.capacity} registered`,
   }
 }
@@ -413,5 +416,5 @@ export function capacityShort(course: CourseResult) {
   const registered = `${course.enrolled}/${course.capacity} registered`
   return course.open
     ? `OPEN · ${registered} · ${course.capacity - course.enrolled} seats available`
-    : `FULL · ${registered} · ${course.waitlisted}/${course.waitlistCapacity} waitlisted`
+    : `${course.waitlistFull ? 'CLOSED' : 'FULL'} · ${registered} · ${course.waitlisted}/${course.waitlistCapacity} waitlisted`
 }
