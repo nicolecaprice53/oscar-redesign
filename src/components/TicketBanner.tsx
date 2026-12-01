@@ -1,0 +1,38 @@
+import { Icon } from './Icon'
+
+export function TicketBanner({
+  registrationActive,
+  countdownLabel,
+}: {
+  registrationActive: boolean
+  countdownLabel: string
+}) {
+  return (
+  <section className="ticket-banner" aria-label="Registration time ticket">
+    <div className="ticket-copy">
+      <strong>
+        {registrationActive
+          ? 'Your registration time ticket is active'
+          : 'Your next registration time ticket: Tue, Nov 24, 2026 at 10:00 AM ET'}
+      </strong>
+      <div>
+        Spring 2027 Phase I registration closes Fri, Dec 18, 2026 at 5:00 PM ET.
+      </div>
+    </div>
+    <div className="ticket-actions">
+      <div
+        aria-label={registrationActive ? 'Registration is active' : `Registration opens in ${countdownLabel}`}
+        className={`countdown ${registrationActive ? 'registration-open' : ''}`}
+      >
+        {registrationActive ? 'Registration is open' : `Opens in ${countdownLabel}`}
+      </div>
+      <button className="outline-button calendar-add" type="button">
+        Add to Calendar
+      </button>
+    </div>
+    <button className="banner-close" type="button" aria-label="Dismiss notification">
+      <Icon name="close" size={16} />
+    </button>
+  </section>
+  )
+}
