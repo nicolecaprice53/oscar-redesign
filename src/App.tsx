@@ -495,7 +495,7 @@ function SearchResults({
                     Registered ✓
                   </button>
                 ) : action === 'waitlisted' ? (
-                  <button className="result-action registered-result" type="button" disabled>
+                  <button className="result-action waitlisted-result" type="button" disabled>
                     {statusLabels[course.crn] || `Waitlisted #${nextWaitlistPosition(course.enrollment)}`}
                   </button>
                 ) : (
@@ -558,7 +558,7 @@ function InformationPage({
         <div className="summary-grid">
           <article className="summary-box ticket-summary">
             <span>Registration time ticket</span>
-            <strong>Tue, Nov 24 · 9:00 AM ET</strong>
+            <strong>Tue, Nov 24 · 10:00 AM ET</strong>
             <div className="ticket-summary-bottom">
               <small>Ends Fri, Dec 18 · 5:00 PM ET</small>
               <button className="outline-button calendar-add" type="button" onClick={() => setCalendarAdded(true)}>
@@ -599,6 +599,7 @@ function InformationPage({
           <div className="information-table-header">
             <span>Title</span>
             <span>Details</span>
+            <span>Instructor</span>
             <span>Hours</span>
             <span>CRN</span>
             <span>Status</span>
@@ -607,6 +608,7 @@ function InformationPage({
             <div className="information-table-row" key={course.crn}>
               <span>{course.title}</span>
               <span>{course.details}</span>
+              <span>{courseResults.find((result) => result.crn === course.crn)?.instructor ?? '–'}</span>
               <span>{course.hours}</span>
               <span>{course.crn}</span>
               <span className="information-status-cell">
@@ -614,7 +616,7 @@ function InformationPage({
                   {course.statusLabel}
                 </b>
                 <button className="withdraw-button" onClick={() => onWithdraw(course)} type="button">
-                  Cancel
+                  Withdraw
                 </button>
               </span>
             </div>
@@ -974,10 +976,10 @@ export default function App() {
             <strong>
               {registrationActive
                 ? 'Your registration time ticket is active'
-                : 'Your next registration time ticket: Tue, Nov 24, 2026 at 9:00 AM ET'}
+                : 'Your next registration time ticket: Tue, Nov 24, 2026 at 10:00 AM ET'}
             </strong>
             <div>
-              Spring 2027 registration closes Fri, Dec 18, 2026 at 5:00 PM ET.
+              Spring 2027 Phase I registration closes Fri, Dec 18, 2026 at 5:00 PM ET.
             </div>
           </div>
           <div className="ticket-actions">

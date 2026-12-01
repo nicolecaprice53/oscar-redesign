@@ -832,7 +832,9 @@ h1 {
 .results-header,
 .result-row {
   display: grid;
-  grid-template-columns: 2.25fr 0.6fr 1.45fr 1.7fr 1.72fr 1.55fr 1.75fr;
+  grid-template-columns:
+    minmax(0, 2.25fr) minmax(0, 0.6fr) minmax(0, 1.45fr) minmax(0, 1.7fr)
+    minmax(0, 1.72fr) minmax(0, 1.55fr) minmax(0, 1.75fr);
   align-items: center;
   column-gap: 18px;
 }
@@ -946,6 +948,7 @@ h1 {
 
 .result-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: 7px;
@@ -974,6 +977,12 @@ h1 {
   border: 1px solid #b9d8c1;
   background: #e7f3e9;
   color: #25603d;
+}
+
+.waitlisted-result {
+  border: 1px solid #f5d3ad;
+  background: #fff0de;
+  color: #a94b00;
 }
 
 .waitlist-result {
@@ -1053,7 +1062,7 @@ h1 {
 
 .dashboard-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
   gap: 14px;
   margin-top: 20px;
 }
@@ -1431,7 +1440,7 @@ h1 {
 .information-table-header,
 .information-table-row {
   display: grid;
-  grid-template-columns: 2.25fr 1fr 0.55fr 0.6fr 1.6fr;
+  grid-template-columns: 2fr 1fr 1.2fr 0.55fr 0.6fr 1.6fr;
   align-items: center;
   column-gap: 20px;
   padding: 0 16px;
@@ -1485,7 +1494,9 @@ input:focus-visible {
 
   .results-header,
   .result-row {
-    grid-template-columns: 1.9fr 0.5fr 1.2fr 1.3fr 1.35fr 1.3fr 1.55fr;
+    grid-template-columns:
+      minmax(0, 1.9fr) minmax(0, 0.5fr) minmax(0, 1.2fr) minmax(0, 1.3fr)
+      minmax(0, 1.35fr) minmax(0, 1.3fr) minmax(0, 1.55fr);
     column-gap: 10px;
   }
 
