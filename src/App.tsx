@@ -3,8 +3,8 @@ import { AdvancedFilters, emptyAdvancedFilters, type AdvancedFilterValues } from
 import { AppHeader, type AppTab } from './components/AppHeader'
 import { Icon } from './components/Icon'
 import { InformationPage } from './components/InformationPage'
-import { PrototypeToolbar } from './components/PrototypeToolbar'
-import { RegistrationCard } from './components/RegistrationCard'
+import { PrototypeToggle } from './components/PrototypeToggle'
+import { YourRegistration } from './components/YourRegistration'
 import { SavedClasses } from './components/SavedClasses'
 import { SearchResults } from './components/SearchResults'
 import { TicketBanner } from './components/TicketBanner'
@@ -254,7 +254,7 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      <PrototypeToolbar
+      <PrototypeToggle
         onClose={() => {
           setCountdownSeconds(2 * 60 * 60)
           setRegistrationActive(false)
@@ -523,7 +523,7 @@ export default function App() {
             </div>
           </section>
 
-          <RegistrationCard onWithdraw={withdrawCourse} registrations={registrations} />
+          <YourRegistration onWithdraw={withdrawCourse} registrations={registrations} />
         </div>
       </main>
       )}

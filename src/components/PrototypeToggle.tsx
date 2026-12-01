@@ -1,4 +1,4 @@
-export function PrototypeToolbar({
+export function PrototypeToggle({
   registrationActive,
   onOpen,
   onClose,

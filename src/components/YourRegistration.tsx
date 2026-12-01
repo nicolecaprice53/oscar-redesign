@@ -1,7 +1,7 @@
 import type { RegistrationRow } from '../data/courses'
 import { Icon } from './Icon'
 
-export function RegistrationCard({
+export function YourRegistration({
   registrations,
   onWithdraw,
 }: {
