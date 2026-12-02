@@ -38,6 +38,8 @@ function savedRowFor(crn: string): RegistrationRow {
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<AppTab>('register')
+  // Shared by the Information page (Fix this hold) and the header's notification badge
+  const [holdCleared, setHoldCleared] = useState(false)
   const [registrationActive, setRegistrationActive] = useState(
     () => new URLSearchParams(window.location.search).get('registration') !== 'countdown',
   )
@@ -262,12 +264,14 @@ export default function App() {
         onOpen={() => setRegistrationActive(true)}
         registrationActive={registrationActive}
       />
-      <AppHeader activeTab={activeTab} onTabChange={setActiveTab} />
+      <AppHeader activeTab={activeTab} holdCleared={holdCleared} onTabChange={setActiveTab} />
 
       {activeTab === 'information' ? (
         <InformationPage
           calendarAdded={calendarAdded}
+          holdCleared={holdCleared}
           onAddToCalendar={() => setCalendarAdded(true)}
+          onClearHold={() => setHoldCleared(true)}
           onWithdraw={withdrawCourse}
           registrations={registrations}
         />

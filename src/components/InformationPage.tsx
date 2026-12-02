@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { courseResults, type RegistrationRow } from '../data/courses'
 import { Icon } from './Icon'
 import { useWithdrawConfirmation } from './WithdrawDialog'
@@ -8,13 +7,16 @@ export function InformationPage({
   onWithdraw,
   calendarAdded,
   onAddToCalendar,
+  holdCleared,
+  onClearHold,
 }: {
   registrations: RegistrationRow[]
   onWithdraw: (course: RegistrationRow) => void
   calendarAdded: boolean
   onAddToCalendar: () => void
+  holdCleared: boolean
+  onClearHold: () => void
 }) {
-  const [holdCleared, setHoldCleared] = useState(false)
   const [requestWithdraw, withdrawDialog] = useWithdrawConfirmation(onWithdraw)
   const registeredHours = registrations.reduce((total, course) => total + course.hours, 0)
   const overMaximum = registeredHours > 7
@@ -53,7 +55,7 @@ export function InformationPage({
             </span>
           </div>
           {!holdCleared && (
-            <button type="button" onClick={() => setHoldCleared(true)}>
+            <button type="button" onClick={onClearHold}>
               Fix this hold
             </button>
           )}

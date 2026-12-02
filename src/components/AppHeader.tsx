@@ -1,8 +1,17 @@
 import { Icon } from './Icon'
+import { Notifications } from './Notifications'
 
 export type AppTab = 'register' | 'information'
 
-export function AppHeader({ activeTab, onTabChange }: { activeTab: AppTab; onTabChange: (tab: AppTab) => void }) {
+export function AppHeader({
+  activeTab,
+  onTabChange,
+  holdCleared,
+}: {
+  activeTab: AppTab
+  onTabChange: (tab: AppTab) => void
+  holdCleared: boolean
+}) {
   return (
   <header>
     <div className="topbar">
@@ -45,10 +54,7 @@ export function AppHeader({ activeTab, onTabChange }: { activeTab: AppTab; onTab
         <Icon name="chevron" size={15} />
       </button>
       <div className="history-group">
-        <button className="notification-button" type="button" aria-label="Notifications">
-          <Icon name="bell" size={20} />
-          <span className="notification-badge">1</span>
-        </button>
+        <Notifications holdCleared={holdCleared} />
       </div>
     </div>
 
