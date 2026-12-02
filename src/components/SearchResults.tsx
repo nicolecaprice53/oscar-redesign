@@ -65,21 +65,28 @@ export function SearchResults({
       {courses.map((course) => {
         const action = actions[course.crn]
         const expanded = expandedCrns.includes(course.crn)
+        const toggleExpanded = () =>
+          setExpandedCrns((current) =>
+            current.includes(course.crn) ? current.filter((crn) => crn !== course.crn) : [...current, course.crn],
+          )
         return (
-          <article className="result-row" key={course.crn}>
+          <article
+            className="result-row"
+            key={course.crn}
+            onClick={(event) => {
+              // Clicking anywhere in the row toggles details, except on buttons/links or while selecting text
+              if ((event.target as HTMLElement).closest('button, a')) return
+              if (window.getSelection()?.toString()) return
+              toggleExpanded()
+            }}
+          >
             <div className="result-class" data-label="Class">
               <div className="result-title-line">
                 <button
                   aria-expanded={expanded}
                   aria-label={`${expanded ? 'Hide' : 'Show'} details for ${course.code}`}
                   className={`result-expand ${expanded ? 'expanded' : ''}`}
-                  onClick={() =>
-                    setExpandedCrns((current) =>
-                      current.includes(course.crn)
-                        ? current.filter((crn) => crn !== course.crn)
-                        : [...current, course.crn],
-                    )
-                  }
+                  onClick={toggleExpanded}
                   type="button"
                 >
                   <Icon name="chevron" size={14} />

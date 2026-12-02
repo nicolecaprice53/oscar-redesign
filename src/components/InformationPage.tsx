@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { courseResults, type RegistrationRow } from '../data/courses'
 import { Icon } from './Icon'
+import { useWithdrawConfirmation } from './WithdrawDialog'
 
 export function InformationPage({
   registrations,
@@ -14,6 +15,7 @@ export function InformationPage({
   onAddToCalendar: () => void
 }) {
   const [holdCleared, setHoldCleared] = useState(false)
+  const [requestWithdraw, withdrawDialog] = useWithdrawConfirmation(onWithdraw)
   const registeredHours = registrations.reduce((total, course) => total + course.hours, 0)
   const overMaximum = registeredHours > 7
 
@@ -82,7 +84,7 @@ export function InformationPage({
                 <b className={`status ${course.status === 'waitlisted' ? 'waitlist-status' : 'registered-status'}`}>
                   {course.statusLabel}
                 </b>
-                <button className="withdraw-button" onClick={() => onWithdraw(course)} type="button">
+                <button className="withdraw-button" onClick={() => requestWithdraw(course)} type="button">
                   Withdraw
                 </button>
               </span>
@@ -96,6 +98,7 @@ export function InformationPage({
           </span>
         </div>
       </section>
+      {withdrawDialog}
     </main>
   )
 }

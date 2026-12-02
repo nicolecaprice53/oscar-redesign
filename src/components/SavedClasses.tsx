@@ -99,15 +99,11 @@ export function SavedClasses({
                 <span> · {title}</span>
               </span>
             </span>
-            <span className="course-meta">
-              CRN {crn}
-              {course && (
-                <>
-                  {' · '}
-                  <span className={course.open ? 'available' : course.waitlistFull ? 'closed' : 'waitlisted'}>{capacityShort(course)}</span>
-                </>
-              )}
-            </span>
+            {course && (
+              <span className="course-meta">
+                <span className={course.open ? 'available' : course.waitlistFull ? 'closed' : 'waitlisted'}>{capacityShort(course)}</span>
+              </span>
+            )}
           </button>
           <button
             className={`course-action ${action === 'Waitlist' ? 'secondary' : ''}`}

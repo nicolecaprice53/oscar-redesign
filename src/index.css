@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,500;0,700;1,400;1,500;1,700&display=swap');
 @import 'tailwindcss';
 
 :root {
@@ -373,6 +373,30 @@ main {
   cursor: pointer;
 }
 
+/* Compact single-line banner shown while registration is open */
+.ticket-banner-open {
+  min-height: 0;
+  padding: 9px 44px 9px 16px;
+  border-color: #98c6a4;
+  background: #e3f2e6;
+  color: #276340;
+}
+
+.ticket-banner-open .ticket-copy {
+  margin: 0;
+  line-height: 1.4;
+}
+
+.ticket-banner-open .ticket-copy strong {
+  display: inline;
+}
+
+.ticket-banner-open .banner-close {
+  top: 50%;
+  transform: translateY(-50%);
+  color: #276340;
+}
+
 h1 {
   margin: 19px 0 15px;
   font-size: 24px;
@@ -562,15 +586,17 @@ h1 {
 }
 
 .advanced-filters {
-  width: 100%;
+  /* Attached to the bottom of .filters-panel: bleeds past its padding to the edges */
+  width: calc(100% + 28px);
   height: 36px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  margin-top: 16px;
+  gap: 8px;
+  margin: 16px -14px -16px;
   padding: 0 14px;
-  border: 1px solid #dadee5;
-  border-radius: 4px;
+  border: 0;
+  border-top: 1px solid #dadee5;
+  border-radius: 0 0 4px 4px;
   background: #e9ebee;
   color: #202938;
   text-align: left;
@@ -579,7 +605,9 @@ h1 {
 }
 
 .advanced-filters[aria-expanded='true'] {
-  border-radius: 4px 4px 0 0;
+  /* The open panel below takes over the bleed into the bottom padding */
+  margin-bottom: 0;
+  border-radius: 0;
 }
 
 .advanced-chevron {
@@ -595,9 +623,9 @@ h1 {
   /* Instructor | Course range | Credit range | Meeting days | Meeting time */
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 0.8fr) auto minmax(0, 1.35fr);
   gap: 16px;
-  padding: 16px;
-  border: 1px solid #d8dde5;
-  border-top: 0;
+  margin: 0 -14px -16px;
+  padding: 16px 14px;
+  border-top: 1px solid #dadee5;
   border-radius: 0 0 4px 4px;
   background: #fff;
 }
@@ -1062,15 +1090,18 @@ h1 {
 }
 
 .capacity-open {
+  background: #e3f2e6;
   color: #21633f;
 }
 
 .capacity-full {
-  /* Amber-orange, kept distinct from the CLOSED red and readable on the grey box */
+  /* Amber-orange, kept distinct from the CLOSED red */
+  background: #fff0de;
   color: #a35a00;
 }
 
 .capacity-closed {
+  background: #fde8e6;
   color: #b42318;
 }
 
@@ -1109,6 +1140,16 @@ h1 {
   background: #f1f2f4;
   color: #737c89;
   cursor: default;
+}
+
+/* Fixed widths so a status button spans exactly Save + gap + Register */
+.result-actions .result-action {
+  width: 76px;
+}
+
+.result-actions .registered-result,
+.result-actions .waitlisted-result {
+  width: calc(58px + 7px + 76px);
 }
 
 .registered-result {
@@ -1269,7 +1310,7 @@ h1 {
 
 .course-topline {
   display: grid;
-  grid-template-columns: 1fr 96px 29px;
+  grid-template-columns: 1fr 76px 29px;
   align-items: center;
   gap: 12px;
   color: #354053;
@@ -1319,6 +1360,14 @@ h1 {
   text-decoration: underline;
 }
 
+.result-row {
+  cursor: pointer;
+}
+
+.result-row:hover .result-title-line strong {
+  text-decoration: underline;
+}
+
 /* Saved cards are narrow, so stack the detail columns */
 .expanded-course-info.saved-course-info {
   grid-template-columns: 1fr;
@@ -1334,7 +1383,10 @@ h1 {
 }
 
 .course-action {
+  /* Matches .result-action so saved and search buttons are the same width */
+  min-width: 76px;
   height: 32px;
+  padding: 0 8px;
   border-color: #355d8b;
   background: #355d8b;
   color: white;
@@ -1462,6 +1514,60 @@ h1 {
   color: #fff;
 }
 
+/* Withdraw confirmation */
+.confirm-dialog {
+  width: min(440px, calc(100vw - 32px));
+  margin: auto;
+  padding: 20px;
+  border: 1px solid #d5dbe3;
+  border-radius: 6px;
+  color: #202938;
+  box-shadow: 0 12px 32px rgb(16 24 40 / 0.2);
+}
+
+.confirm-dialog::backdrop {
+  background: rgb(16 24 40 / 0.45);
+}
+
+.confirm-dialog h2 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+.confirm-dialog .nowrap {
+  white-space: nowrap;
+}
+
+.confirm-dialog p {
+  margin: 0;
+  color: #3d4a5c;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.confirm-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.confirm-cancel,
+.confirm-withdraw {
+  height: 32px;
+  padding: 0 16px;
+  border-radius: 3px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.confirm-withdraw {
+  border: 1px solid #b42318;
+  background: #b42318;
+  color: #fff;
+}
+
 .registration-card {
   align-self: start;
   padding: 12px;
@@ -1526,9 +1632,14 @@ h1 {
 }
 
 .status {
+  /* Same width for every status so the Withdraw links line up */
+  display: inline-block;
+  width: 124px;
   padding: 5px 10px;
   border-radius: 3px;
   font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
 }
 
 .waitlist-status {

@@ -1,5 +1,6 @@
 import type { RegistrationRow } from '../data/courses'
 import { Icon } from './Icon'
+import { useWithdrawConfirmation } from './WithdrawDialog'
 
 export function YourRegistration({
   registrations,
@@ -10,6 +11,7 @@ export function YourRegistration({
 }) {
   const registeredHours = registrations.reduce((total, course) => total + course.hours, 0)
   const overMaximum = registeredHours > 7
+  const [requestWithdraw, withdrawDialog] = useWithdrawConfirmation(onWithdraw)
 
   return (
     <section className="card registration-card">
@@ -34,7 +36,7 @@ export function YourRegistration({
             <span className={`status ${course.status === 'waitlisted' ? 'waitlist-status' : 'registered-status'}`}>
               {course.statusLabel}
             </span>
-            <button className="withdraw-button" onClick={() => onWithdraw(course)} type="button">
+            <button className="withdraw-button" onClick={() => requestWithdraw(course)} type="button">
               Withdraw
             </button>
           </div>
@@ -46,6 +48,7 @@ export function YourRegistration({
           Registered/Waitlisted: {registeredHours} | Maximum: 7
         </span>
       </div>
+      {withdrawDialog}
     </section>
   )
 }

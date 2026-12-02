@@ -73,8 +73,8 @@ export function AdvancedFilters({
       onClick={() => setOpen((current) => !current)}
       type="button"
     >
-      <span>Advanced Filters (5 more)</span>
       <Icon className={open ? 'advanced-chevron open' : 'advanced-chevron'} name="chevron" size={15} />
+      <span>Advanced Filters</span>
     </button>
     {open && (
       <div className="advanced-panel">

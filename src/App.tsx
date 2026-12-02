@@ -410,9 +410,9 @@ export default function App() {
                 <span>Open sections</span>
               </label>
             </div>
-          </div>
 
-          <AdvancedFilters filters={advancedFilters} onChange={setAdvancedFilters} />
+            <AdvancedFilters filters={advancedFilters} onChange={setAdvancedFilters} />
+          </div>
         </section>
 
         {hasSearch ? (
