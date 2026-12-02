@@ -23,7 +23,7 @@ export function InformationPage({
 
   return (
     <main className="information-main">
-      <h1>Information</h1>
+      <h1>Registration Information</h1>
       <section className="information-panel">
         <section aria-label="Spring 2027 Phase I Registration Time Ticket" className="ticket-summary">
           <div className="ticket-summary-when">
