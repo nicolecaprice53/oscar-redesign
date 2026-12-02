@@ -45,9 +45,6 @@ export function AppHeader({ activeTab, onTabChange }: { activeTab: AppTab; onTab
         <Icon name="chevron" size={15} />
       </button>
       <div className="history-group">
-        <button className="outline-button history-button" type="button">
-          Registration History
-        </button>
         <button className="notification-button" type="button" aria-label="Notifications">
           <Icon name="bell" size={20} />
           <span className="notification-badge">1</span>
@@ -64,11 +61,15 @@ export function AppHeader({ activeTab, onTabChange }: { activeTab: AppTab; onTab
         Register
       </button>
       <button
-        className={`tab information-tab ${activeTab === 'information' ? 'active' : ''}`}
+        className={`tab ${activeTab === 'information' ? 'active' : ''}`}
         type="button"
         onClick={() => onTabChange('information')}
       >
         Information
+      </button>
+      {/* Placeholder: History isn't built in the prototype yet */}
+      <button className="tab" type="button">
+        History
       </button>
     </nav>
   </header>

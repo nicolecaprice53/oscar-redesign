@@ -218,12 +218,6 @@ header {
   gap: 28px;
 }
 
-.history-button {
-  width: 189px;
-  height: 33px;
-  font-size: 12px;
-}
-
 .notification-button {
   position: relative;
   display: grid;
@@ -275,10 +269,6 @@ header {
 .tab.active {
   border-bottom-color: #263654;
   font-weight: 700;
-}
-
-.information-tab {
-  width: 232px;
 }
 
 main {
@@ -363,9 +353,15 @@ main {
 }
 
 .banner-close {
+  /* 30px hit area around the 16px icon; offsets keep the icon where it was */
   position: absolute;
-  top: 13px;
-  right: 13px;
+  top: 6px;
+  right: 6px;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
   padding: 0;
   border: 0;
   background: transparent;
@@ -388,8 +384,13 @@ main {
   cursor: pointer;
 }
 
-.ticket-banner:hover .ticket-banner-link {
+/* Underline only when a click would navigate, not while over the X or other buttons */
+.ticket-banner:hover:not(:has(button:not(.ticket-banner-link):hover, a:hover)) .ticket-banner-link {
   text-decoration: underline;
+}
+
+.banner-close:hover {
+  background: rgb(0 0 0 / 0.06);
 }
 
 /* Compact single-line banner shown while registration is open */
@@ -448,6 +449,16 @@ h1 {
   outline: 0;
   background: transparent;
   color: #202938;
+}
+
+/* Focus ring goes around the whole rounded search box, not the bare input inside it */
+.search-field:focus-within {
+  outline: 2px solid #4c78a8;
+  outline-offset: 2px;
+}
+
+.search-field input:focus-visible {
+  outline: none;
 }
 
 .search-field input::placeholder,
@@ -1724,7 +1735,8 @@ h1 {
 
 .ticket-summary-time strong {
   margin-right: 8px;
-  font-size: 20px;
+  /* Matches .information-registration-title and .information-hours */
+  font-size: 18px;
 }
 
 .ticket-summary-time span {
@@ -1935,11 +1947,6 @@ input:focus-visible {
     padding: 0 16px;
   }
 
-  .history-button {
-    width: auto;
-    padding: 0 12px;
-  }
-
   .history-group {
     gap: 12px;
   }
@@ -1950,10 +1957,6 @@ input:focus-visible {
 
   .tab {
     width: 120px;
-  }
-
-  .information-tab {
-    width: 210px;
   }
 
   main {
@@ -2087,10 +2090,6 @@ input:focus-visible {
     width: 160px;
   }
 
-  .history-button {
-    display: none;
-  }
-
   .ticket-actions {
     flex-direction: column;
     align-items: stretch;
@@ -2113,10 +2112,6 @@ input:focus-visible {
     flex-direction: column;
     gap: 3px;
     padding: 0;
-  }
-
-  .information-tab {
-    width: 190px;
   }
 
   .information-panel {

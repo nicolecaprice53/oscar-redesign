@@ -296,6 +296,14 @@ export default function App() {
                   setActiveSuggestions('search')
                 }}
                 onFocus={() => setActiveSuggestions('search')}
+                onKeyDown={(event) => {
+                  // Enter shows every matching class in the results instead of requiring a suggestion pick
+                  if (event.key === 'Enter') {
+                    event.preventDefault()
+                    setQuery(queryInput.trim())
+                    setActiveSuggestions(null)
+                  }
+                }}
                 placeholder="Search by course name, subject, number, keyword, CRN, instructor or section"
                 type="search"
                 value={queryInput}
