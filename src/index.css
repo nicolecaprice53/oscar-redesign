@@ -231,6 +231,38 @@ header {
   cursor: pointer;
 }
 
+/* Instant tooltip explaining a disabled button. Sits to the left so the scrolling results list doesn't clip it. */
+.disabled-reason {
+  position: relative;
+  display: inline-flex;
+}
+
+.disabled-reason::after {
+  content: attr(data-reason);
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 8px);
+  z-index: 20;
+  width: max-content;
+  max-width: 220px;
+  padding: 6px 9px;
+  border-radius: 4px;
+  background: #202938;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: left;
+  white-space: normal;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-50%);
+}
+
+.disabled-reason:hover::after {
+  opacity: 1;
+}
+
 /* Notifications dropdown */
 .notifications {
   position: relative;
@@ -263,18 +295,39 @@ header {
 }
 
 .notification-item {
+  border-bottom: 1px solid #e3e6eb;
+}
+
+.notification-body {
+  width: 100%;
   display: grid;
   grid-template-columns: 8px 1fr;
   gap: 10px;
   padding: 12px 16px;
-  border-bottom: 1px solid #e3e6eb;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+}
+
+.notification-action {
+  cursor: pointer;
+}
+
+.notification-action:hover {
+  background: rgb(0 0 0 / 0.03);
+}
+
+.notification-text {
+  display: block;
 }
 
 .notification-item:last-child {
   border-bottom: 0;
 }
 
-.notification-item p {
+.notification-message {
+  display: block;
   margin: 0 0 4px;
   color: #202938;
   font-size: 13px;
@@ -282,6 +335,7 @@ header {
 }
 
 .notification-item small {
+  display: block;
   color: #5f6978;
   font-size: 12px;
 }
@@ -302,7 +356,7 @@ header {
   background: #bd1e24;
 }
 
-.notification-item.read p {
+.notification-item.read .notification-message {
   color: #3d4a5c;
 }
 
@@ -1042,14 +1096,25 @@ h1 {
   background: #fff;
 }
 
+.results-table {
+  container: results / inline-size;
+}
+
+/*
+ * Columns are sized min..max in fixed px (identical in header and rows, so they line up).
+ * Space beyond every column's max goes equally between the columns (space-between),
+ * so as the window narrows the gaps shrink evenly first, then the columns shrink evenly
+ * toward their minimums, and finally each result wraps to two lines (container query below).
+ */
 .results-header,
 .result-row {
   display: grid;
   grid-template-columns:
-    minmax(0, 2.25fr) minmax(0, 0.6fr) minmax(0, 1.45fr) minmax(0, 1.6fr)
-    minmax(0, 1.47fr) minmax(0, 1.9fr) minmax(0, 1.75fr);
+    minmax(120px, 160px) minmax(36px, 44px) minmax(100px, 150px) 126px
+    minmax(80px, 130px) minmax(150px, 200px) 141px;
+  justify-content: space-between;
   align-items: center;
-  column-gap: 18px;
+  column-gap: 14px;
 }
 
 .results-header {
@@ -1141,9 +1206,8 @@ h1 {
 }
 
 .result-course-title {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  /* Wraps instead of truncating, so the Class column can stay narrow */
+  overflow-wrap: anywhere;
 }
 
 .instructor-line {
@@ -1191,7 +1255,6 @@ h1 {
 
 .capacity-box strong {
   font-weight: 700;
-  white-space: nowrap;
 }
 
 .capacity-open {
@@ -1910,7 +1973,8 @@ h1 {
 .information-table-header,
 .information-table-row {
   display: grid;
-  grid-template-columns: 2fr 1fr 1.2fr 0.55fr 0.6fr 1.6fr;
+  /* minmax(0, …) so header and rows size identically; Status is fixed to fit the label + Withdraw */
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 0.55fr) minmax(0, 0.6fr) 210px;
   align-items: center;
   column-gap: 20px;
   padding: 0 16px;
@@ -1954,6 +2018,13 @@ input:focus-visible {
   outline-offset: 2px;
 }
 
+/* Below 1280px the seven filters no longer fit on one line: inputs on one row, checkboxes below */
+@media (max-width: 1279px) {
+  .filter-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 1080px) {
   .filter-grid {
     grid-template-columns: repeat(2, minmax(180px, 1fr));
@@ -1963,19 +2034,52 @@ input:focus-visible {
     grid-template-columns: 1fr;
   }
 
-  .results-header,
-  .result-row {
-    grid-template-columns:
-      minmax(0, 1.9fr) minmax(0, 0.5fr) minmax(0, 1.2fr) minmax(0, 1.3fr)
-      minmax(0, 1.35fr) minmax(0, 1.3fr) minmax(0, 1.55fr);
-    column-gap: 10px;
-  }
-
-
   .advanced-panel {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+}
+
+/*
+ * When the seven columns no longer fit at their minimum widths, each result wraps to two lines:
+ *   Class  | Hours    | Instructor | Meeting Times
+ *   Campus | Capacity (2 cols)     | Action
+ * Labels replace the hidden header. Phones (<= 760px) use the stacked card layout below instead.
+ */
+@media (min-width: 761px) {
+  @container results (max-width: 890px) {
+    .results-header {
+      display: none;
+    }
+
+    .result-row {
+      grid-template-columns: minmax(140px, 2fr) minmax(40px, 0.5fr) minmax(100px, 1.3fr) minmax(141px, 1.5fr);
+      justify-content: stretch;
+      grid-template-areas:
+        'class hours instructor meeting'
+        'campus capacity capacity action';
+      align-items: start;
+      gap: 12px 16px;
+    }
+
+    .result-row > [data-label='Class'] { grid-area: class; }
+    .result-row > [data-label='Hours'] { grid-area: hours; }
+    .result-row > [data-label='Instructor'] { grid-area: instructor; }
+    .result-row > [data-label='Meeting Times'] { grid-area: meeting; }
+    .result-row > [data-label='Campus'] { grid-area: campus; }
+    .result-row > [data-label='Capacity'] { grid-area: capacity; }
+    .result-row > [data-label='Action'] { grid-area: action; align-self: center; }
+
+    .result-row > [data-label]:not([data-label='Class'], [data-label='Action'])::before {
+      content: attr(data-label);
+      display: block;
+      margin-bottom: 4px;
+      color: #6b7482;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+  }
 }
 
 @media (max-width: 760px) {
@@ -2113,11 +2217,25 @@ input:focus-visible {
 
   .result-row {
     grid-template-columns: 1fr 1fr;
-    gap: 12px 24px;
-    padding: 18px;
+    justify-content: stretch;
+    align-items: start;
+    gap: 12px 16px;
+    padding: 16px;
   }
 
-  .result-row > div::before {
+  /* Capacity and buttons get the full card width */
+  .result-row > [data-label='Capacity'],
+  .result-row > [data-label='Action'] {
+    grid-column: 1 / -1;
+  }
+
+  .result-row > [data-label='Class']::before,
+  .result-row > [data-label='Action']::before {
+    content: none;
+  }
+
+  .result-row > div::before,
+  .information-table-row > [data-label]::before {
     content: attr(data-label);
     display: block;
     margin-bottom: 4px;
@@ -2140,8 +2258,8 @@ input:focus-visible {
     grid-column: 1 / -1;
     grid-template-columns: 1fr;
     gap: 12px;
-    margin: 5px -18px -18px;
-    padding: 14px 18px;
+    margin: 5px -16px -16px;
+    padding: 14px 16px;
   }
 
   .information-table-header {
@@ -2150,8 +2268,12 @@ input:focus-visible {
 
   .information-table-row {
     grid-template-columns: 1fr 1fr;
-    gap: 11px 20px;
+    gap: 12px 16px;
     padding-block: 16px;
+  }
+
+  .information-course-title {
+    font-weight: 700;
   }
 
   .information-table-row > span:first-child,
@@ -2203,14 +2325,12 @@ input:focus-visible {
     width: 100%;
   }
 
-  .result-row,
-  .information-table-row {
-    grid-template-columns: 1fr;
+  .ticket-summary-actions {
+    flex-wrap: wrap;
+    gap: 12px 18px;
   }
 
-  .result-class,
-  .information-table-row > span:first-child,
-  .information-status-cell {
-    grid-column: auto;
+  .ticket-timetables-link {
+    white-space: nowrap;
   }
 }

@@ -73,11 +73,13 @@ export function InformationPage({
           </div>
           {registrations.map((course) => (
             <div className="information-table-row" key={course.crn}>
-              <span>{course.title}</span>
-              <span>{course.details}</span>
-              <span>{courseResults.find((result) => result.crn === course.crn)?.instructor ?? '–'}</span>
-              <span>{course.hours}</span>
-              <span>{course.crn}</span>
+              <span className="information-course-title">{course.title}</span>
+              <span data-label="Details">{course.details}</span>
+              <span data-label="Instructor">
+                {courseResults.find((result) => result.crn === course.crn)?.instructor ?? '–'}
+              </span>
+              <span data-label="Hours">{course.hours}</span>
+              <span data-label="CRN">{course.crn}</span>
               <span className="information-status-cell">
                 <b className={`status ${course.status === 'waitlisted' ? 'waitlist-status' : 'registered-status'}`}>
                   {course.statusLabel}

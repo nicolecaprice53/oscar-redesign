@@ -54,7 +54,7 @@ export function AppHeader({
         <Icon name="chevron" size={15} />
       </button>
       <div className="history-group">
-        <Notifications holdCleared={holdCleared} />
+        <Notifications holdCleared={holdCleared} onOpenInformation={() => onTabChange('information')} />
       </div>
     </div>
 

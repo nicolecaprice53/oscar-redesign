@@ -298,6 +298,8 @@ export default function App() {
                 onChange={(event) => {
                   setQueryInput(event.target.value)
                   setActiveSuggestions('search')
+                  // Emptying the box (the X, or deleting all the text) clears the search results too
+                  if (!event.target.value.trim()) setQuery('')
                 }}
                 onFocus={() => setActiveSuggestions('search')}
                 onKeyDown={(event) => {

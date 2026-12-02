@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { capacityLong, instructorNames, nextWaitlistPosition, type CourseResult, type ResultAction } from '../data/courses'
 import { CourseDetails } from './CourseDetails'
+import { DisabledReason } from './DisabledReason'
 import { Icon } from './Icon'
 
 export function SearchResults({
@@ -75,7 +76,7 @@ export function SearchResults({
             key={course.crn}
             onClick={(event) => {
               // Clicking anywhere in the row toggles details, except on buttons/links or while selecting text
-              if ((event.target as HTMLElement).closest('button, a')) return
+              if ((event.target as HTMLElement).closest('button, a, .disabled-reason')) return
               if (window.getSelection()?.toString()) return
               toggleExpanded()
             }}
@@ -144,21 +145,24 @@ export function SearchResults({
                     {statusLabels[course.crn] || `Waitlisted #${nextWaitlistPosition(course.enrollment)}`}
                   </button>
                 ) : (
-                  <button
-                    className={`result-action ${action === 'waitlist' ? 'secondary-result' : 'waitlist-result'}`}
-                    disabled={!registrationActive || course.waitlistFull}
-                    onClick={() => onAction(course)}
-                    title={
+                  <DisabledReason
+                    reason={
                       course.waitlistFull
                         ? 'The waitlist for this section is full'
                         : !registrationActive
                           ? 'Registration opens when your time ticket begins'
                           : ''
                     }
-                    type="button"
                   >
-                    {action === 'register' ? 'Register' : 'Waitlist'}
-                  </button>
+                    <button
+                      className={`result-action ${action === 'waitlist' ? 'secondary-result' : 'waitlist-result'}`}
+                      disabled={!registrationActive || course.waitlistFull}
+                      onClick={() => onAction(course)}
+                      type="button"
+                    >
+                      {action === 'register' ? 'Register' : 'Waitlist'}
+                    </button>
+                  </DisabledReason>
                 )}
               </div>
             </div>

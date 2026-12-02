@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { capacityShort, courseResults } from '../data/courses'
 import { CourseDetails } from './CourseDetails'
+import { DisabledReason } from './DisabledReason'
 import { Icon } from './Icon'
 
 type SavedClassesProps = {
@@ -105,21 +106,24 @@ export function SavedClasses({
               </span>
             )}
           </button>
-          <button
-            className={`course-action ${action === 'Waitlist' ? 'secondary' : ''}`}
-            disabled={!registrationActive || course?.waitlistFull}
-            onClick={onAction}
-            title={
+          <DisabledReason
+            reason={
               course?.waitlistFull
                 ? 'The waitlist for this section is full'
                 : !registrationActive
                   ? 'Registration opens when your time ticket begins'
                   : ''
             }
-            type="button"
           >
-            {action}
-          </button>
+            <button
+              className={`course-action ${action === 'Waitlist' ? 'secondary' : ''}`}
+              disabled={!registrationActive || course?.waitlistFull}
+              onClick={onAction}
+              type="button"
+            >
+              {action}
+            </button>
+          </DisabledReason>
           <button className="icon-button compact" onClick={onRemove} type="button" aria-label={`Remove ${code}`}>
             <Icon name="trash" size={16} />
           </button>

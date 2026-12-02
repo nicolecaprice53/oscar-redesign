@@ -7,10 +7,17 @@ type Notification = {
   unread: boolean
   tone: 'alert' | 'info'
   message: ReactNode
+  onSelect?: () => void
 }
 
 // Bell button with a dropdown of notifications. Only an uncleared hold counts as unread.
-export function Notifications({ holdCleared }: { holdCleared: boolean }) {
+export function Notifications({
+  holdCleared,
+  onOpenInformation,
+}: {
+  holdCleared: boolean
+  onOpenInformation: () => void
+}) {
   const [open, setOpen] = useState(false)
   const wrapRef = useRef<HTMLDivElement>(null)
 
@@ -20,6 +27,7 @@ export function Notifications({ holdCleared }: { holdCleared: boolean }) {
       date: holdCleared ? 'Today' : 'Nov 20, 2026',
       unread: !holdCleared,
       tone: 'alert',
+      onSelect: onOpenInformation,
       message: holdCleared ? (
         <>Your registration hold has been cleared: Financial Responsibility Agreement. You can now register for classes.</>
       ) : (
@@ -82,16 +90,39 @@ export function Notifications({ holdCleared }: { holdCleared: boolean }) {
                 className={`notification-item ${notification.unread ? 'unread' : 'read'} notification-${notification.tone}`}
                 key={notification.id}
               >
-                <span className="notification-dot">{notification.unread && <span className="sr-only">Unread: </span>}</span>
-                <div>
-                  <p>{notification.message}</p>
-                  <small>{notification.date}</small>
-                </div>
+                <NotificationBody
+                  onSelect={
+                    notification.onSelect &&
+                    (() => {
+                      setOpen(false)
+                      notification.onSelect?.()
+                    })
+                  }
+                >
+                  <span className="notification-dot">
+                    {notification.unread && <span className="sr-only">Unread: </span>}
+                  </span>
+                  <span className="notification-text">
+                    <span className="notification-message">{notification.message}</span>
+                    <small>{notification.date}</small>
+                  </span>
+                </NotificationBody>
               </li>
             ))}
           </ul>
         </section>
       )}
     </div>
+  )
+}
+
+// Notifications with an action render as a button; the rest are plain text
+function NotificationBody({ onSelect, children }: { onSelect?: () => void; children: ReactNode }) {
+  return onSelect ? (
+    <button className="notification-body notification-action" onClick={onSelect} type="button">
+      {children}
+    </button>
+  ) : (
+    <div className="notification-body">{children}</div>
   )
 }
