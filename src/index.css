@@ -1,9 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,500;0,700;1,400;1,500;1,700&display=swap');
-@import 'tailwindcss';
+@import url("https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,500;0,700;1,400;1,500;1,700&display=swap");
+@import "tailwindcss";
 
 :root {
   color: #202938;
-  font-family: 'Roboto', Arial, Helvetica, sans-serif;
+  font-family: "Roboto", Arial, Helvetica, sans-serif;
   font-synthesis: none;
 }
 
@@ -697,7 +697,10 @@ h1 {
 
 .filter-grid {
   display: grid;
-  grid-template-columns: minmax(145px, 1fr) minmax(135px, 1fr) minmax(135px, 1fr) minmax(190px, 1.15fr) auto auto auto;
+  grid-template-columns: minmax(145px, 1fr) minmax(135px, 1fr) minmax(135px, 1fr) minmax(
+      190px,
+      1.15fr
+    ) auto auto auto;
   align-items: center;
   gap: 12px;
 }
@@ -763,7 +766,7 @@ h1 {
   cursor: pointer;
 }
 
-.advanced-filters[aria-expanded='true'] {
+.advanced-filters[aria-expanded="true"] {
   /* The open panel below takes over the bleed into the bottom padding */
   margin-bottom: 0;
   border-radius: 0;
@@ -1144,7 +1147,7 @@ h1 {
   text-decoration: underline;
 }
 
-.result-row [data-label='Instructor'] a {
+.result-row [data-label="Instructor"] a {
   color: #202938;
   text-decoration: none;
 }
@@ -1936,12 +1939,41 @@ h1 {
 }
 
 .registration-hold.hold-cleared {
+  position: relative;
+  padding-right: 44px;
   border-color: #9dcaaa;
   background: #e7f3e9;
 }
 
 .registration-hold.hold-cleared strong {
   color: #25603d;
+}
+
+.registration-hold .banner-close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 30px;
+  height: 30px;
+  border-radius: 4px;
+  background: transparent;
+  color: #344155;
+}
+
+.registration-hold .banner-close:hover {
+  background: rgb(0 0 0 / 0.06);
+}
+
+.registration-hold.no-active-holds {
+  min-height: 48px;
+  padding-right: 16px;
+  border-color: #d5dbe3;
+  background: #fff;
+}
+
+.registration-hold.no-active-holds strong {
+  margin-bottom: 0;
+  color: #354154;
 }
 
 .timetables-link,
@@ -1974,7 +2006,10 @@ h1 {
 .information-table-row {
   display: grid;
   /* minmax(0, …) so header and rows size identically; Status is fixed to fit the label + Withdraw */
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 0.55fr) minmax(0, 0.6fr) 210px;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 0.55fr) minmax(
+      0,
+      0.6fr
+    ) 210px;
   align-items: center;
   column-gap: 20px;
   padding: 0 16px;
@@ -2037,7 +2072,6 @@ input:focus-visible {
   .advanced-panel {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-
 }
 
 /*
@@ -2053,24 +2087,42 @@ input:focus-visible {
     }
 
     .result-row {
-      grid-template-columns: minmax(140px, 2fr) minmax(40px, 0.5fr) minmax(100px, 1.3fr) minmax(141px, 1.5fr);
+      grid-template-columns: minmax(140px, 2fr) minmax(40px, 0.5fr) minmax(100px, 1.3fr) minmax(
+          141px,
+          1.5fr
+        );
       justify-content: stretch;
       grid-template-areas:
-        'class hours instructor meeting'
-        'campus capacity capacity action';
+        "class hours instructor meeting"
+        "campus capacity capacity action";
       align-items: start;
       gap: 12px 16px;
     }
 
-    .result-row > [data-label='Class'] { grid-area: class; }
-    .result-row > [data-label='Hours'] { grid-area: hours; }
-    .result-row > [data-label='Instructor'] { grid-area: instructor; }
-    .result-row > [data-label='Meeting Times'] { grid-area: meeting; }
-    .result-row > [data-label='Campus'] { grid-area: campus; }
-    .result-row > [data-label='Capacity'] { grid-area: capacity; }
-    .result-row > [data-label='Action'] { grid-area: action; align-self: center; }
+    .result-row > [data-label="Class"] {
+      grid-area: class;
+    }
+    .result-row > [data-label="Hours"] {
+      grid-area: hours;
+    }
+    .result-row > [data-label="Instructor"] {
+      grid-area: instructor;
+    }
+    .result-row > [data-label="Meeting Times"] {
+      grid-area: meeting;
+    }
+    .result-row > [data-label="Campus"] {
+      grid-area: campus;
+    }
+    .result-row > [data-label="Capacity"] {
+      grid-area: capacity;
+    }
+    .result-row > [data-label="Action"] {
+      grid-area: action;
+      align-self: center;
+    }
 
-    .result-row > [data-label]:not([data-label='Class'], [data-label='Action'])::before {
+    .result-row > [data-label]:not([data-label="Class"], [data-label="Action"])::before {
       content: attr(data-label);
       display: block;
       margin-bottom: 4px;
@@ -2224,13 +2276,13 @@ input:focus-visible {
   }
 
   /* Capacity and buttons get the full card width */
-  .result-row > [data-label='Capacity'],
-  .result-row > [data-label='Action'] {
+  .result-row > [data-label="Capacity"],
+  .result-row > [data-label="Action"] {
     grid-column: 1 / -1;
   }
 
-  .result-row > [data-label='Class']::before,
-  .result-row > [data-label='Action']::before {
+  .result-row > [data-label="Class"]::before,
+  .result-row > [data-label="Action"]::before {
     content: none;
   }
 
@@ -2252,7 +2304,6 @@ input:focus-visible {
   .result-actions {
     justify-content: flex-start;
   }
-
 
   .expanded-course-info {
     grid-column: 1 / -1;
@@ -2321,7 +2372,7 @@ input:focus-visible {
     flex-direction: column;
   }
 
-  .registration-hold button {
+  .registration-hold button:not(.banner-close) {
     width: 100%;
   }
 
