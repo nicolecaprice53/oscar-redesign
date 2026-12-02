@@ -17,7 +17,7 @@ export function YourRegistration({
     <section className="card registration-card">
       <div className="registration-heading">
         <div>
-          <h2>Your registration</h2>
+          <h2>Your Registration</h2>
           <span>Spring 2027</span>
         </div>
         <button className="icon-button calendar-icon" type="button" aria-label="View calendar">

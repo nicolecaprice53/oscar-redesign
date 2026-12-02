@@ -23,27 +23,23 @@ export function InformationPage({
     <main className="information-main">
       <h1>Information</h1>
       <section className="information-panel">
-        <p className="information-intro">Review your registration window and credits.</p>
-        <div className="summary-grid">
-          <article className="summary-box ticket-summary">
-            <span>Registration time ticket</span>
-            <strong>Tue, Nov 24 · 10:00 AM ET</strong>
-            <div className="ticket-summary-bottom">
-              <small>Ends Fri, Dec 18 · 5:00 PM ET</small>
-              <button className="outline-button calendar-add" type="button" onClick={onAddToCalendar}>
-                {calendarAdded ? 'Added to Calendar' : 'Add to Calendar'}
-              </button>
-            </div>
+        <section aria-label="Spring 2027 Phase I Registration Time Ticket" className="ticket-summary">
+          <div className="ticket-summary-when">
+            <span className="ticket-summary-label">Spring 2027 Phase I Registration Time Ticket</span>
+            <p className="ticket-summary-time">
+              <strong>Opens Tue, Nov 24 at 10:00 AM ET</strong>{' '}
+              <span>Phase I registration closes Fri, Dec 18, 2026 at 5:00 PM ET.</span>
+            </p>
+          </div>
+          <div className="ticket-summary-actions">
             <a className="ticket-timetables-link" href="https://registrar.gatech.edu/registration/time-tickets">
               Registration timetables <Icon name="external" size={11} />
             </a>
-          </article>
-          <article className="summary-box">
-            <span>Registered credits</span>
-            <strong className={overMaximum ? 'hours-over-maximum' : ''}>{registeredHours} hours</strong>
-            <small>Limit: 7 hours</small>
-          </article>
-        </div>
+            <button className="outline-button calendar-add" type="button" onClick={onAddToCalendar}>
+              {calendarAdded ? 'Added to Calendar' : 'Add to Calendar'}
+            </button>
+          </div>
+        </section>
 
         <div className={`registration-hold ${holdCleared ? 'hold-cleared' : ''}`}>
           <div>
@@ -63,7 +59,7 @@ export function InformationPage({
           )}
         </div>
 
-        <h2 className="information-registration-title">Your registration</h2>
+        <h2 className="information-registration-title">Your Registration</h2>
         <div className="information-table">
           <div className="information-table-header">
             <span>Title</span>

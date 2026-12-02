@@ -68,7 +68,7 @@ export function AppHeader({ activeTab, onTabChange }: { activeTab: AppTab; onTab
         type="button"
         onClick={() => onTabChange('information')}
       >
-        Registration Information
+        Information
       </button>
     </nav>
   </header>

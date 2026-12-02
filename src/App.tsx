@@ -277,6 +277,7 @@ export default function App() {
           calendarAdded={calendarAdded}
           countdownLabel={countdownLabel}
           onAddToCalendar={() => setCalendarAdded(true)}
+          onOpenInformation={() => setActiveTab('information')}
           registrationActive={registrationActive}
         />
 
@@ -467,7 +468,7 @@ export default function App() {
 
         <div className="dashboard-grid">
           <section className="card saved-card">
-            <h2>Saved classes</h2>
+            <h2>Saved Classes</h2>
             <div className="saved-list">
               {initialSavedCrns
                 .filter((crn) => !removedSavedCourses.includes(crn))

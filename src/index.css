@@ -373,6 +373,25 @@ main {
   cursor: pointer;
 }
 
+/* The banner opens the Information tab when clicked */
+.ticket-banner {
+  cursor: pointer;
+}
+
+.ticket-banner-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ticket-banner:hover .ticket-banner-link {
+  text-decoration: underline;
+}
+
 /* Compact single-line banner shown while registration is open */
 .ticket-banner-open {
   min-height: 0;
@@ -1672,58 +1691,57 @@ h1 {
   background: #fff;
 }
 
-.information-intro {
-  margin: 0 0 13px;
+.ticket-summary {
+  /* Full-width banner: when on the left, actions on the right */
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 14px 24px;
+  padding: 16px 20px;
+  border: 1px solid #dfb933;
+  border-radius: 4px;
+  background: #fff5d2;
+}
+
+.ticket-summary-when {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ticket-summary-label {
+  /* Same format as .registration-hold strong, in the banner's dark amber */
+  margin-bottom: 2px;
+  color: #7a5600;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.ticket-summary-time {
+  margin: 0;
+}
+
+.ticket-summary-time strong {
+  margin-right: 8px;
+  font-size: 20px;
+}
+
+.ticket-summary-time span {
   color: #354154;
   font-size: 14px;
 }
 
-.summary-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 14px;
-}
-
-.summary-box {
-  min-height: 114px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 17px 18px;
-  border: 1px solid #d5dbe3;
-  border-radius: 4px;
-  background: #fff;
-}
-
-.summary-box > span {
-  margin-bottom: 8px;
-  color: #354154;
-}
-
-.summary-box > strong {
-  margin-bottom: 5px;
-  font-size: 20px;
-}
-
-.summary-box small {
-  color: #354154;
-  font-size: 13px;
-}
-
-.ticket-summary {
-  min-height: 132px;
-  border-color: #dfb933;
-  background: #fff5d2;
-}
-
-.ticket-summary-bottom {
+.ticket-summary-actions {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 14px;
+  gap: 18px;
+  flex: 0 0 auto;
 }
 
-.ticket-summary-bottom .calendar-add {
+.ticket-summary-actions .calendar-add {
+  /* Higher specificity than the mobile .calendar-add rules, which stretch it for the Register banner */
+  width: 139px;
   flex: 0 0 auto;
 }
 
@@ -1785,14 +1803,15 @@ h1 {
 }
 
 .ticket-timetables-link {
-  align-self: flex-start;
-  margin-top: 10px;
-  font-size: 12px;
+  margin-top: 0;
+  font-size: 13px;
 }
 
 .information-registration-title {
   margin: 23px 0 14px;
-  font-size: 16px;
+  /* Matches .information-hours */
+  font-size: 18px;
+  font-weight: 700;
 }
 
 .information-table {
@@ -1836,7 +1855,8 @@ h1 {
 }
 
 .information-hours {
-  margin-top: 14px;
+  margin-top: 16px;
+  font-size: 18px;
   font-weight: 700;
 }
 
@@ -1864,9 +1884,6 @@ input:focus-visible {
     column-gap: 10px;
   }
 
-  .summary-grid {
-    grid-template-columns: 1fr;
-  }
 
   .advanced-panel {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2106,7 +2123,7 @@ input:focus-visible {
     padding: 12px;
   }
 
-  .ticket-summary-bottom,
+  .ticket-summary,
   .registration-hold {
     align-items: flex-start;
     flex-direction: column;
