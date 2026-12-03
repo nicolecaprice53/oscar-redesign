@@ -273,6 +273,7 @@ export default function App() {
           onAddToCalendar={() => setCalendarAdded(true)}
           onClearHold={() => setHoldCleared(true)}
           onWithdraw={withdrawCourse}
+          registrationActive={registrationActive}
           registrations={registrations}
         />
       ) : (

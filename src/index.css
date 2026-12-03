@@ -1856,6 +1856,16 @@ h1 {
   background: #fff5d2;
 }
 
+.ticket-summary-open {
+  /* Registration open: same green as .ticket-banner-open */
+  border-color: #98c6a4;
+  background: #e3f2e6;
+}
+
+.ticket-summary-open .ticket-summary-label {
+  color: #276340;
+}
+
 .ticket-summary-when {
   display: flex;
   flex-direction: column;

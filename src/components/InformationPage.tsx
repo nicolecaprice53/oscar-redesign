@@ -10,6 +10,7 @@ export function InformationPage({
   onAddToCalendar,
   holdCleared,
   onClearHold,
+  registrationActive,
 }: {
   registrations: RegistrationRow[];
   onWithdraw: (course: RegistrationRow) => void;
@@ -17,6 +18,7 @@ export function InformationPage({
   onAddToCalendar: () => void;
   holdCleared: boolean;
   onClearHold: () => void;
+  registrationActive: boolean;
 }) {
   const [requestWithdraw, withdrawDialog] = useWithdrawConfirmation(onWithdraw);
   const [showClearedConfirmation, setShowClearedConfirmation] = useState(false);
@@ -36,15 +38,23 @@ export function InformationPage({
       <section className="information-panel">
         <section
           aria-label="Spring 2027 Phase I Registration Time Ticket"
-          className="ticket-summary"
+          className={`ticket-summary ${registrationActive ? "ticket-summary-open" : ""}`}
         >
           <div className="ticket-summary-when">
             <span className="ticket-summary-label">
               Spring 2027 Phase I Registration Time Ticket
             </span>
             <p className="ticket-summary-time">
-              <strong>Opens Tue, Nov 24 at 10:00 AM ET</strong>{" "}
-              <span>Phase I registration closes Fri, Dec 18, 2026 at 5:00 PM ET.</span>
+              {registrationActive ? (
+                <span>
+                  Registration is open from Tue, Nov 24, until Fri, Dec 18, 2026 at 5:00 PM ET.
+                </span>
+              ) : (
+                <>
+                  <strong>Opens Tue, Nov 24 at 10:00 AM ET</strong>{" "}
+                  <span>Phase I registration closes Fri, Dec 18, 2026 at 5:00 PM ET.</span>
+                </>
+              )}
             </p>
           </div>
           <div className="ticket-summary-actions">
